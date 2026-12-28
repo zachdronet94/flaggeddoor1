@@ -4,73 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>File a report | Flaggedoor</title>
+<meta name="description" content="Tell other contractors how a job went.">
+<meta name="theme-color" content="#17181a">
+<meta property="og:title" content="File a report | Flaggedoor">
+<meta property="og:description" content="Tell other contractors how a job went.">
+<meta property="og:image" content="https://www.flaggedoor.com/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="flaggedoor.css">
 </head>
 <body>
-<nav>
-  <a class="logo" href="/">Flagged<span>oor</span></a>
-  <a href="/">Home</a>
-  <a href="search.html">Search</a>
-  <a href="report.html" aria-current="page">File a report</a>
-</nav>
-<main>
-  <h1>File a report</h1>
-  <p class="muted">Good client or bad, tell other contractors how the job went. We check every report before it goes live.</p>
-  <form id="form">
-    <label for="address">Street address</label>
-    <input id="address" name="address" minlength="5" maxlength="120" required>
-    <div class="row">
-      <div><label for="city">City</label><input id="city" name="city" minlength="2" maxlength="60" required></div>
-      <div><label for="state">State</label><input id="state" name="state" pattern="[A-Za-z]{2}" maxlength="2" placeholder="MD" title="Two letters, like MD" required></div>
-      <div><label for="zip">ZIP</label><input id="zip" name="zip" pattern="[0-9]{5}" maxlength="5" inputmode="numeric" title="Five digits" required></div>
-    </div>
-    <label for="trade">Your trade</label>
-    <select id="trade" name="trade" required>
-      <option value="">Choose one</option>
-      <option>Plumbing</option><option>Electrical</option><option>HVAC</option><option>Roofing</option><option>Painting</option><option>Landscaping</option><option>General contracting</option><option>Flooring</option><option>Masonry</option><option>Power washing</option><option>Other</option>
-    </select>
-    <label for="rating">Overall rating</label>
-    <select id="rating" name="rating" required>
-      <option value="">Choose one</option>
-      <option value="5">5 - Great client</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Difficult</option><option value="1">1 - Would not work here again</option>
-    </select>
-    <label for="paid">Did they pay?</label>
-    <select id="paid" name="paid" required>
-      <option value="">Choose one</option>
-      <option>On time</option><option>Late</option><option>Partly</option><option>Not paid</option>
-    </select>
-    <label for="comments">What happened?</label>
-    <textarea id="comments" name="comments" rows="6" minlength="20" maxlength="1500" aria-describedby="rules" required></textarea>
-    <div class="muted" id="rules">Stick to facts from your own job. Leave out names, phone numbers and anything about someone's personal life.</div>
-    <label for="reviewer_email">Your email</label>
-    <input id="reviewer_email" name="reviewer_email" type="email" maxlength="200" aria-describedby="private" required>
-    <div class="muted" id="private">Kept private. We only use it to verify your report.</div>
-    <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" style="width:20px;height:20px;flex:none;margin-top:3px" required> I worked at this address and this report is true.</label>
-    <button id="send">Send report</button>
-  </form>
-  <div id="message" role="status"></div>
-  <p class="muted" style="margin-top:48px"><a href="privacy.html">Privacy</a> · <a href="mailto:flaggeddoor@gmail.com">Contact</a></p>
+<header class="bar"><nav aria-label="Main"><a class="logo" href="/">Flagged<span>oor</span></a><div class="links" id="links"><a href="search.html">Search</a><a href="report.html" aria-current="page">File a report</a><a href="trusted.html">Trusted</a><a href="story.html">Our story</a></div><a class="btn small" id="me" href="account.html">Log in</a><button id="menu" aria-expanded="false" aria-controls="links">Menu</button></nav></header>
+<main class="page">
+<div id="write"><h1>How did the job go?</h1>
+<p class="lead">Good client or bad, the next contractor wants to know. We read every report before it goes live.</p>
+<p class="hint" id="tip"><a href="account.html">Log in first</a> if you want to track this report and show your badge.</p>
+<form id="form">
+<label for="address">Street address</label><input id="address" name="address" minlength="5" maxlength="120" required>
+<div class="row"><div><label for="city">City</label><input id="city" name="city" minlength="2" maxlength="60" required></div><div><label for="state">State</label><input id="state" name="state" pattern="[A-Za-z]{2}" maxlength="2" placeholder="MD" title="Two letters, like MD" required></div><div><label for="zip">ZIP</label><input id="zip" name="zip" pattern="[0-9]{5}" maxlength="5" inputmode="numeric" title="Five digits" required></div></div>
+<label for="trade">Your trade</label><select id="trade" name="trade" required><option value="">Choose one</option><option>Plumbing</option><option>Electrical</option><option>HVAC</option><option>Roofing</option><option>Painting</option><option>Landscaping</option><option>General contracting</option><option>Flooring</option><option>Masonry</option><option>Power washing</option><option>Other</option></select>
+<div class="label">Would you work for them again?</div><fieldset class="choices" aria-label="Overall rating"><label><input type="radio" name="rating" value="5" required><span>Any time</span></label><label><input type="radio" name="rating" value="4" required><span>Yes</span></label><label><input type="radio" name="rating" value="3" required><span>Maybe</span></label><label><input type="radio" name="rating" value="2" required><span>Probably not</span></label><label><input type="radio" name="rating" value="1" required><span>Never</span></label></fieldset>
+<div class="label">Did they pay?</div><fieldset class="choices" aria-label="Payment"><label><input type="radio" name="paid" value="On time" required><span>On time</span></label><label><input type="radio" name="paid" value="Late" required><span>Late</span></label><label><input type="radio" name="paid" value="Partly" required><span>Partly</span></label><label><input type="radio" name="paid" value="Not paid" required><span>Not paid</span></label></fieldset>
+<label for="comments">What happened?</label><textarea id="comments" name="comments" rows="6" minlength="20" maxlength="1500" aria-describedby="rules" required></textarea>
+<div class="hint" id="rules">Stick to facts from your own job. Leave out names, phone numbers and anything personal.</div>
+<label for="reviewer_email">Your email</label><input id="reviewer_email" name="reviewer_email" type="email" autocomplete="email" maxlength="200" aria-describedby="private" required>
+<div class="hint" id="private">Never shown on the site. We only use it to check your report.</div>
+<label class="check"><input type="checkbox" id="agree" required><span>I did or quoted a job at this address, this report is true, and I agree to the <a href="terms.html">terms</a>.</span></label>
+<div class="actions"><button id="send">Send report</button></div></form></div>
+<div id="message" role="status"></div>
+<div class="done" id="done" hidden><svg class="tick" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40"/><path d="M27 43l11 11 20-23"/></svg><h2 style="margin-top:22px">Report sent</h2><p class="lead" style="margin:14px auto 0">We'll read it before it goes live.</p><div class="actions" style="justify-content:center"><a class="btn" href="report.html">File another</a><a class="btn quiet" href="share.html">Tell a contractor</a></div></div>
 </main>
+<footer><div><span>© 2026 Flaggedoor. Built by a contractor, for contractors.</span><a href="share.html">Share</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:flaggeddoor@gmail.com">Contact</a></div></footer>
 <script src="config.js"></script>
 <script>
-const form = document.getElementById("form"), message = document.getElementById("message"), send = document.getElementById("send");
-form.addEventListener("submit", async e => {
-  e.preventDefault();
-  const data = Object.fromEntries(new FormData(form));
-  for (const k in data) data[k] = data[k].trim();
-  data.state = data.state.toUpperCase();
-  data.rating = Number(data.rating);
-  send.disabled = true;
-  message.textContent = "Sending...";
-  try {
-    await api("reviews", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(data) });
-    form.reset();
-    form.hidden = true;
-    message.textContent = "Thanks. We got your report and will check it before it goes live.";
-  } catch (err) {
-    message.textContent = "That didn't send. Check the form and try again.";
-  }
-  send.disabled = false;
+if (session) { $("tip").hidden = true; me().then(u => { if (u) $("reviewer_email").value = u.email; }).catch(() => {}); }
+$("form").onsubmit = e => submit(e, async () => {
+  const data = Object.fromEntries(new FormData(e.target)); for (const k in data) data[k] = data[k].trim();
+  data.state = data.state.toUpperCase(); data.rating = Number(data.rating);
+  try { await api("reviews", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(data) }); }
+  catch (err) { throw { friendly: "That didn't send. Check the form and try again." }; }
+  $("write").hidden = true; $("done").hidden = false; scrollTo(0, 0);
 });
 </script>
 </body>

@@ -1,605 +1,77 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Flaggedoor — Know Before You Knock</title>
-<meta name="description" content="Flaggedoor gives contractors the truth about clients before they show up. Search any address. See payment history, disputes, and real reports from real tradespeople.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-<style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --black: #0E0E0E; --charcoal: #1A1A1A; --surface: #242424; --surface2: #2E2E2E;
-    --border: rgba(255,255,255,0.08); --border2: rgba(255,255,255,0.15);
-    --red: #E03131; --red-light: #FF6B6B; --red-bg: rgba(224,49,49,0.1); --red-border: rgba(224,49,49,0.3);
-    --amber: #F59F00; --amber-bg: rgba(245,159,0,0.1); --amber-border: rgba(245,159,0,0.3);
-    --green: #2F9E44; --green-bg: rgba(47,158,68,0.1); --green-border: rgba(47,158,68,0.3);
-    --text: #F0F0F0; --muted: #888; --muted2: #666; --radius: 8px; --radius-lg: 12px;
-  }
-  html { scroll-behavior: smooth; }
-  body { font-family: 'DM Sans', sans-serif; background: var(--black); color: var(--text); font-size: 16px; line-height: 1.6; min-height: 100vh; }
-  h1, h2, h3, .logo-text { font-family: 'Syne', sans-serif; }
-
-  /* NAV */
-  nav { display: flex; align-items: center; justify-content: space-between; padding: 1rem 2rem; border-bottom: 1px solid var(--border); background: var(--black); position: sticky; top: 0; z-index: 100; gap: 1rem; }
-  .logo { display: flex; align-items: center; gap: 10px; cursor: pointer; flex-shrink: 0; }
-  .logo-icon { width: 34px; height: 34px; background: var(--red); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
-  .logo-icon svg { width: 18px; height: 18px; fill: #fff; }
-  .logo-text { font-size: 20px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
-  .logo-text span { color: var(--red); }
-  .nav-links { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
-  .nav-links a { font-size: 14px; color: var(--muted); text-decoration: none; cursor: pointer; transition: color 0.15s; white-space: nowrap; }
-  .nav-links a:hover { color: var(--text); }
-  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 20px; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s; border: none; font-family: 'DM Sans', sans-serif; white-space: nowrap; }
-  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border2); }
-  .btn-ghost:hover { color: var(--text); background: var(--surface); }
-  .btn-red { background: var(--red); color: #fff; }
-  .btn-red:hover { background: #c92a2a; }
-  .btn-outline-red { background: transparent; color: var(--red); border: 1px solid var(--red-border); }
-  .btn-outline-red:hover { background: var(--red-bg); }
-  .btn-lg { padding: 13px 32px; font-size: 15px; font-weight: 600; }
-
-  /* PAGES */
-  .page { display: none; }
-  .page.active { display: block; }
-
-  /* LAUNCH BANNER */
-  .launch-banner { background: var(--red); color: #fff; text-align: center; padding: 10px 2rem; font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 10px; }
-  .launch-banner a { color: #fff; text-decoration: underline; cursor: pointer; }
-
-  /* HERO */
-  .hero { padding: 5rem 2rem 4rem; text-align: center; border-bottom: 1px solid var(--border); }
-  .hero-eyebrow { display: inline-flex; align-items: center; gap: 7px; background: var(--red-bg); border: 1px solid var(--red-border); color: var(--red-light); font-size: 12px; font-weight: 500; padding: 5px 14px; border-radius: 99px; margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 0.06em; }
-  .hero h1 { font-size: clamp(36px, 6vw, 62px); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; max-width: 720px; margin: 0 auto 1.25rem; }
-  .hero h1 span { color: var(--red); }
-  .hero p { font-size: 18px; color: var(--muted); max-width: 520px; margin: 0 auto 2.5rem; line-height: 1.6; }
-  .search-box { display: flex; max-width: 580px; margin: 0 auto 2rem; background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius-lg); overflow: hidden; }
-  .search-box input { flex: 1; background: transparent; border: none; outline: none; padding: 16px 20px; font-size: 15px; color: var(--text); font-family: 'DM Sans', sans-serif; min-width: 0; }
-  .search-box input::placeholder { color: var(--muted2); }
-  .search-box button { background: var(--red); color: #fff; border: none; padding: 16px 28px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background 0.15s; white-space: nowrap; }
-  .search-box button:hover { background: #c92a2a; }
-  .hero-stats { display: flex; justify-content: center; gap: 2.5rem; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
-  .hero-stats strong { color: var(--text); font-weight: 600; }
-
-  /* SECTIONS */
-  .section-full { padding: 3rem 2rem; border-bottom: 1px solid var(--border); }
-  .section-full .inner { max-width: 1100px; margin: 0 auto; }
-  .section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.5rem; }
-  .section-head h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
-  .section-head a { font-size: 13px; color: var(--red); cursor: pointer; text-decoration: none; }
-
-  /* REVIEW CARDS */
-  .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-  .review-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; transition: border-color 0.15s; cursor: pointer; }
-  .review-card:hover { border-color: var(--border2); }
-  .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
-  .card-address { font-size: 15px; font-weight: 600; line-height: 1.3; }
-  .card-city { font-size: 12px; color: var(--muted); margin-top: 3px; }
-  .risk-pill { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 99px; white-space: nowrap; flex-shrink: 0; margin-left: 8px; }
-  .risk-high { background: var(--red-bg); color: var(--red-light); border: 1px solid var(--red-border); }
-  .risk-med { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
-  .risk-low { background: var(--green-bg); color: #69db7c; border: 1px solid var(--green-border); }
-  .card-meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
-  .card-quote { font-size: 13px; color: #aaa; line-height: 1.5; font-style: italic; }
-  .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
-  .stars { color: var(--amber); font-size: 13px; }
-  .card-age { font-size: 11px; color: var(--muted2); }
-
-  /* HOW IT WORKS */
-  .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-  .step-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; }
-  .step-num { font-family: 'Syne', sans-serif; font-size: 36px; font-weight: 800; color: var(--red); opacity: 0.4; line-height: 1; margin-bottom: 12px; }
-  .step-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
-  .step-card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
-
-  /* TRADES */
-  .trades-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
-  .trade-tag { background: var(--surface); border: 1px solid var(--border); border-radius: 99px; padding: 7px 16px; font-size: 13px; color: var(--muted); cursor: pointer; transition: all 0.15s; }
-  .trade-tag:hover { border-color: var(--red-border); color: var(--red-light); background: var(--red-bg); }
-
-  /* MISSION */
-  .mission-band { padding: 5rem 2rem; background: var(--charcoal); border-bottom: 1px solid var(--border); }
-  .mission-inner { max-width: 800px; margin: 0 auto; text-align: center; }
-  .mission-badge { display: inline-flex; align-items: center; gap: 7px; background: var(--red-bg); border: 1px solid var(--red-border); color: var(--red-light); font-size: 11px; font-weight: 600; padding: 5px 14px; border-radius: 99px; margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 0.06em; }
-  .mission-band h2 { font-size: clamp(28px, 5vw, 46px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 1.5rem; }
-  .mission-band h2 span { color: var(--red); }
-  .mission-band p { font-size: 17px; color: var(--muted); line-height: 1.8; max-width: 640px; margin: 0 auto 1rem; }
-  .mission-pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 3rem; text-align: left; }
-  .pillar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; }
-  .pillar-icon { font-size: 28px; margin-bottom: 12px; }
-  .pillar h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
-  .pillar p { font-size: 13px; color: var(--muted); line-height: 1.5; }
-
-  /* EARLY ADOPTER */
-  .early-band { padding: 4rem 2rem; background: var(--black); border-bottom: 1px solid var(--border); }
-  .early-inner { max-width: 900px; margin: 0 auto; }
-  .early-top { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
-  .early-text .eyebrow { font-size: 11px; color: var(--red); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
-  .early-text h2 { font-size: clamp(24px, 4vw, 36px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 1rem; }
-  .early-text h2 span { color: var(--red); }
-  .early-text p { font-size: 15px; color: var(--muted); line-height: 1.7; margin-bottom: 1.5rem; }
-  .early-perks { display: flex; flex-direction: column; gap: 10px; }
-  .perk { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; }
-  .perk-check { width: 20px; height: 20px; background: var(--green-bg); border: 1px solid var(--green-border); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
-  .perk-check svg { width: 10px; height: 10px; fill: #69db7c; }
-  .perk-text { color: var(--muted); line-height: 1.5; }
-  .perk-text strong { color: var(--text); }
-  .early-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; }
-  .early-card h3 { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
-  .early-card .sub { font-size: 13px; color: var(--muted); margin-bottom: 1.5rem; }
-  .early-form { display: flex; flex-direction: column; gap: 10px; }
-  .early-form input, .early-form select { background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--radius); padding: 11px 14px; font-size: 14px; color: var(--text); outline: none; font-family: 'DM Sans', sans-serif; width: 100%; }
-  .early-form input:focus, .early-form select:focus { border-color: var(--red); }
-  .early-form input::placeholder { color: var(--muted2); }
-  .early-form select option { background: var(--surface2); }
-  .member-count { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 12px; color: var(--muted); }
-  .member-dots { display: flex; }
-  .member-dots span { width: 24px; height: 24px; border-radius: 50%; background: var(--surface2); border: 2px solid var(--surface); display: flex; align-items: center; justify-content: center; font-size: 9px; margin-left: -6px; }
-  .member-dots span:first-child { margin-left: 0; }
-  @media (max-width: 640px) { .early-top { grid-template-columns: 1fr; } }
-
-  /* CTA */
-  .cta-band { padding: 4rem 2rem; text-align: center; background: var(--charcoal); border-bottom: 1px solid var(--border); }
-  .cta-band h2 { font-size: clamp(24px, 4vw, 36px); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.75rem; }
-  .cta-band p { font-size: 15px; color: var(--muted); margin-bottom: 1.5rem; }
-  .cta-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-
-  /* FOOTER */
-  footer { padding: 2rem; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted2); flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--border); }
-  .footer-links { display: flex; gap: 1.25rem; flex-wrap: wrap; }
-  .footer-links a { color: var(--muted2); text-decoration: none; cursor: pointer; }
-  .footer-links a:hover { color: var(--muted); }
-
-  /* SEARCH RESULTS */
-  .results-wrap { max-width: 860px; margin: 0 auto; padding: 2rem; }
-  .results-header { margin-bottom: 2rem; }
-  .results-header h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
-  .results-header p { font-size: 14px; color: var(--muted); }
-  .search-again { display: flex; gap: 10px; margin-bottom: 1.5rem; }
-  .search-again input { flex: 1; background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius); padding: 10px 14px; font-size: 14px; color: var(--text); outline: none; font-family: 'DM Sans', sans-serif; min-width: 0; }
-  .search-again input::placeholder { color: var(--muted2); }
-  .address-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1.5rem; }
-  .address-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 12px; }
-  .address-big { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
-  .address-sub { font-size: 14px; color: var(--muted); margin-top: 3px; }
-  .score-ring { text-align: center; background: var(--red-bg); border: 1px solid var(--red-border); border-radius: var(--radius-lg); padding: 12px 20px; }
-  .score-ring .score-num { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; color: var(--red-light); line-height: 1; }
-  .score-ring .score-label { font-size: 11px; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.05em; }
-  .category-scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 1.25rem; }
-  .cat-score-card { background: var(--surface2); border-radius: var(--radius); padding: 12px; }
-  .cat-score-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-  .cat-score-bar-wrap { height: 6px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; margin-bottom: 4px; }
-  .cat-score-bar { height: 100%; border-radius: 99px; }
-  .cat-score-val { font-size: 12px; font-weight: 600; }
-  .report-list { display: flex; flex-direction: column; gap: 12px; }
-  .report-item { background: var(--surface2); border-radius: var(--radius); padding: 1rem 1.25rem; border-left: 3px solid var(--red); }
-  .report-item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-  .report-trade { font-size: 12px; font-weight: 600; color: var(--red-light); text-transform: uppercase; letter-spacing: 0.05em; }
-  .report-date { font-size: 12px; color: var(--muted2); }
-  .report-text { font-size: 14px; color: #bbb; line-height: 1.5; margin-bottom: 8px; }
-  .report-cats { display: flex; gap: 8px; flex-wrap: wrap; }
-  .report-cat-pill { font-size: 11px; padding: 3px 10px; border-radius: 99px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
-  .locked-overlay { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; text-align: center; margin-top: 12px; }
-  .locked-overlay svg { width: 32px; height: 32px; fill: var(--muted2); margin-bottom: 12px; }
-  .locked-overlay h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
-  .locked-overlay p { font-size: 14px; color: var(--muted); margin-bottom: 1.25rem; }
-
-  /* REVIEW FORM */
-  .progress-strip { height: 3px; background: var(--surface2); }
-  .progress-fill { height: 100%; background: var(--red); transition: width 0.3s; }
-  .form-wrap { max-width: 640px; margin: 0 auto; padding: 2rem; }
-  .form-eyebrow { font-size: 12px; color: var(--red); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
-  .form-title { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
-  .form-subtitle { font-size: 14px; color: var(--muted); margin-bottom: 1.5rem; }
-  .anon-bar { display: flex; align-items: flex-start; gap: 10px; background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.2); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 2rem; font-size: 13px; color: #93c5fd; }
-  .anon-bar svg { width: 16px; height: 16px; fill: #93c5fd; flex-shrink: 0; margin-top: 1px; }
-  .field { margin-bottom: 1.5rem; }
-  .field > label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 7px; }
-  .field input, .field select, .field textarea { width: 100%; background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius); padding: 11px 14px; font-size: 14px; color: var(--text); outline: none; font-family: 'DM Sans', sans-serif; transition: border-color 0.15s; }
-  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--red); }
-  .field input::placeholder, .field textarea::placeholder { color: var(--muted2); }
-  .field textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
-  .field-hint { font-size: 12px; color: var(--muted2); margin-top: 5px; }
-  .addr-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; }
-  .trades-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .trade-chip { padding: 7px 16px; border-radius: 99px; font-size: 13px; border: 1px solid var(--border2); background: var(--surface); cursor: pointer; color: var(--muted); transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
-  .trade-chip:hover { border-color: var(--red-border); color: var(--red-light); }
-  .trade-chip.on { background: var(--red-bg); border-color: var(--red-border); color: var(--red-light); font-weight: 600; }
-  .rating-grid { display: flex; flex-direction: column; gap: 10px; }
-  .rating-row { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; }
-  .rating-row-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .rating-name { font-size: 14px; font-weight: 600; }
-  .rating-val { font-size: 13px; font-weight: 600; color: var(--muted); }
-  .pip-row { display: flex; gap: 6px; }
-  .pip { flex: 1; height: 36px; border-radius: 6px; background: var(--surface2); border: 1px solid var(--border); cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted2); display: flex; align-items: center; justify-content: center; transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
-  .pip:hover { border-color: var(--border2); color: var(--muted); }
-  .pip.on-low { background: var(--red-bg); border-color: var(--red-border); color: var(--red-light); }
-  .pip.on-mid { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
-  .pip.on-high { background: var(--green-bg); border-color: var(--green-border); color: #69db7c; }
-  .pip-ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted2); margin-top: 4px; }
-  .overall-score-bar { display: flex; align-items: center; justify-content: space-between; background: var(--red-bg); border: 1px solid var(--red-border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
-  .overall-label { font-size: 14px; font-weight: 600; color: var(--red-light); }
-  .overall-num { font-family: 'Syne', sans-serif; font-size: 30px; font-weight: 800; color: var(--red-light); }
-  .rec-row { display: flex; gap: 10px; }
-  .rec-btn { flex: 1; padding: 11px; border-radius: var(--radius); border: 1px solid var(--border2); background: var(--surface); cursor: pointer; font-size: 14px; font-weight: 600; color: var(--muted); transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
-  .rec-btn.yes { background: var(--green-bg); border-color: var(--green-border); color: #69db7c; }
-  .rec-btn.no { background: var(--red-bg); border-color: var(--red-border); color: var(--red-light); }
-  .form-footer { display: flex; gap: 10px; padding-top: 1.5rem; border-top: 1px solid var(--border); margin-top: 2rem; }
-  .btn-submit { flex: 1; padding: 13px; font-size: 15px; font-weight: 600; background: var(--red); color: #fff; border: none; border-radius: var(--radius); cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background 0.15s; }
-  .btn-submit:hover { background: #c92a2a; }
-  .btn-cancel { padding: 13px 20px; border-radius: var(--radius); border: 1px solid var(--border2); background: transparent; font-size: 14px; cursor: pointer; color: var(--muted); font-family: 'DM Sans', sans-serif; }
-
-  /* SUCCESS */
-  .success-wrap { max-width: 500px; margin: 5rem auto; padding: 2rem; text-align: center; }
-  .success-icon { width: 64px; height: 64px; background: var(--green-bg); border: 1px solid var(--green-border); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; }
-  .success-icon svg { width: 28px; height: 28px; fill: #69db7c; }
-  .success-wrap h2 { font-size: 26px; font-weight: 800; margin-bottom: 0.75rem; letter-spacing: -0.02em; }
-  .success-wrap p { color: var(--muted); margin-bottom: 2rem; }
-
-  /* OUR STORY */
-  .story-wrap { max-width: 740px; margin: 0 auto; padding: 3rem 2rem; }
-  .story-eyebrow { font-size: 11px; color: var(--red); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
-  .story-wrap h1 { font-size: clamp(28px, 5vw, 42px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 1.5rem; }
-  .story-wrap h1 span { color: var(--red); }
-  .story-lead { font-size: 19px; color: #ccc; line-height: 1.7; margin-bottom: 2rem; border-left: 3px solid var(--red); padding-left: 1.25rem; font-style: italic; }
-  .story-body { font-size: 16px; color: var(--muted); line-height: 1.9; }
-  .story-body p { margin-bottom: 1.5rem; }
-  .story-body strong { color: var(--text); font-weight: 600; }
-  .story-divider { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
-  .story-values { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 2rem 0; }
-  .value-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; }
-  .value-card .icon { font-size: 24px; margin-bottom: 10px; }
-  .value-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 5px; }
-  .value-card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
-  .founder-sig { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 1rem; }
-  .founder-avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--red); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
-  .founder-name { font-size: 15px; font-weight: 600; }
-  .founder-title { font-size: 13px; color: var(--muted); }
-  .story-cta { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; text-align: center; margin-top: 3rem; }
-  .story-cta h3 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
-  .story-cta p { font-size: 14px; color: var(--muted); margin-bottom: 1.5rem; }
-
-  /* POPUP */
-  .popup-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center; padding: 1rem; }
-  .popup-box { background: var(--charcoal); border: 1px solid var(--border2); border-radius: 16px; max-width: 440px; width: 100%; padding: 2rem; position: relative; }
-  .popup-close { position: absolute; top: 1rem; right: 1rem; background: transparent; border: none; color: var(--muted); font-size: 24px; cursor: pointer; line-height: 1; }
-  .popup-input { width: 100%; background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius); padding: 11px 14px; font-size: 14px; color: var(--text); outline: none; font-family: 'DM Sans', sans-serif; }
-  .popup-input:focus { border-color: var(--red); }
-  .popup-input::placeholder { color: var(--muted2); }
-  .popup-select { width: 100%; background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius); padding: 11px 14px; font-size: 14px; color: var(--text); outline: none; font-family: 'DM Sans', sans-serif; }
-  .popup-select option { background: var(--surface); }
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flaggedoor: Know before you knock</title>
+<meta name="description" content="Contractors share how jobs went, by address. Look one up before you bid.">
+<meta name="theme-color" content="#17181a">
+<meta property="og:title" content="Flaggedoor: Know before you knock">
+<meta property="og:description" content="Contractors share how jobs went, by address. Look one up before you bid.">
+<meta property="og:image" content="https://www.flaggedoor.com/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="flaggedoor.css">
 </head>
 <body>
-
-<!-- NAV -->
-<nav>
-  <div class="logo" onclick="show('home')">
-    <div class="logo-icon">
-      <svg viewBox="0 0 24 24"><path d="M3 6l9-3 9 3v6c0 5.25-3.75 9.75-9 11-5.25-1.25-9-5.75-9-11V6z"/></svg>
-    </div>
-    <div class="logo-text">Flagged<span>oor</span></div>
+<header class="bar"><nav aria-label="Main"><a class="logo" href="/">Flagged<span>oor</span></a><div class="links" id="links"><a href="search.html">Search</a><a href="report.html">File a report</a><a href="trusted.html">Trusted</a><a href="story.html">Our story</a></div><a class="btn small" id="me" href="account.html">Log in</a><button id="menu" aria-expanded="false" aria-controls="links">Menu</button></nav></header>
+<main>
+<section class="hero">
+  <div>
+    <h1>Know before you knock.</h1>
+    <p class="lead">Look up an address before you bid. See how the job went for the contractor who was there before you.</p>
+    <form class="search" action="search.html"><input name="q" id="home-search" type="search" aria-label="Address, city or ZIP" placeholder="Address, city or ZIP" maxlength="120" required><button>Search</button></form>
+    <p class="hint">Free to search. No account needed.</p>
   </div>
-  <div class="nav-links">
-    <a onclick="show('home')">Home</a>
-    <a onclick="show('search')">Search</a>
-    <a onclick="show('story')">Our Story</a>
-    <a onclick="show('form')">File a Report</a>
-    <button class="btn btn-ghost" onclick="openPopup()">Log in</button>
-    <button class="btn btn-red" onclick="openPopup()">Join Free</button>
+  <div class="porch" id="porch">
+    <div class="frame"><div class="inside"></div><button class="leaf" id="door" aria-label="Open or close the door"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></button></div>
+    <div class="step"></div>
+    <div class="found"><small>Example report</small><strong>12 Example Street</strong><div class="score" role="img" aria-label="5 out of 5 stars">★★★★★</div>Paid on time. Clear about what they wanted, and had the driveway empty when we got there.</div>
   </div>
-</nav>
-
-<!-- ═══════ HOME ═══════ -->
-<div id="home" class="page active">
-
-  <div class="launch-banner">
-    🚀 We're in early access — <a onclick="openPopup()">join free today</a> and help shape the future of contractor protection.
+</section>
+<section class="wrap" id="recent" hidden><h2>Latest reports</h2><div class="latest" id="recent-cards"></div></section>
+<section class="wrap band">
+  <h2>Homeowners can look you up. Now it goes both ways.</h2>
+  <div class="bento">
+    <div data-play><div><h3>Search before you drive out</h3><p>Type a street, a city or a ZIP. Every live report for it comes up, good and bad.</p></div><div class="demo-search" aria-hidden="true"><span>12 Example St, Baltimore</span></div></div>
+    <div data-play><div><h3>Get told when something changes</h3><p>Save an address. When a new report goes live, we email you.</p></div><div class="note" aria-hidden="true"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#17181a"/><path fill="#f5f4f2" d="M10 5h20v30H10z"/><path fill="#d52b2b" d="M12.5 7.500h15V35h-15z"/><circle cx="24.500" cy="22" r="1.700" fill="#ffd98c"/></svg><div><strong>New report</strong>An address you saved has a new report.</div></div></div>
+    <div data-play><div><h3>Earn a badge people respect</h3><p>Ten years or more in business? Send us proof and every report you file carries the Trusted badge.</p></div><div class="stamp" aria-hidden="true">Trusted</div></div>
+    <div><div><h3>Nothing goes live unread</h3><p>A person reads each report first. Homeowners can dispute one for free.</p></div><div class="gate" aria-hidden="true"><div>Report sent <span class="pill">Being checked</span></div><div>Report read <span class="pill approved">Live</span></div></div></div>
   </div>
-
-  <div class="hero">
-    <div class="hero-eyebrow">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6l9-3 9 3v6c0 5.25-3.75 9.75-9 11-5.25-1.25-9-5.75-9-11V6z"/></svg>
-      Built by contractors. For contractors.
-    </div>
-    <h1>Know before<br>you <span>knock.</span></h1>
-    <p>Search any address to see real reports from real contractors — payment history, behavior, red flags, and shoutouts for the clients who treat tradespeople right.</p>
-    <div class="search-box">
-      <input type="text" id="home-search" placeholder="Enter an address, city, or ZIP..." />
-      <button onclick="doSearch()">Search address</button>
-    </div>
-  </div>
-
-  <!-- RECENT FLAGS -->
-  <div class="section-full" id="recent" hidden>
-    <div class="inner">
-      <div class="section-head">
-        <h2>⚑ Latest reports</h2>
-        <a onclick="show('search')">View all →</a>
-      </div>
-      <div class="cards-grid" id="recent-cards">
-      </div>
-    </div>
-  </div>
-
-  <!-- MISSION -->
-  <div class="mission-band">
-    <div class="mission-inner">
-      <div class="mission-badge">Our mission</div>
-      <h2>Protecting contractors. <span>Celebrating great clients.</span></h2>
-      <p>The truth is, most homeowners are wonderful. They're hardworking people who save up for a project, treat contractors with respect, and pay on time. Those clients deserve to be recognized — and on Flaggedoor, they are.</p>
-      <p>We built this platform to shine a light on both sides. The great clients who make this work worth doing, and the rare bad actors who take advantage of the people who built their homes with their own hands.</p>
-      <p>Flaggedoor is not about negativity — it's about <strong style="color:var(--text)">honesty.</strong> It's about giving contractors the information they need to walk into every job with confidence, and giving great homeowners the recognition they deserve.</p>
-      <p><strong style="color:var(--text)">The good clients built this industry alongside us. We see them. We thank them. And we protect everyone — on both sides of the door.</strong></p>
-      <div class="mission-pillars">
-        <div class="pillar"><div class="pillar-icon">🛡️</div><h3>Protection</h3><p>Know who you're dealing with before you load up the truck. Your time and your livelihood matter.</p></div>
-        <div class="pillar"><div class="pillar-icon">⭐</div><h3>Recognition</h3><p>Great homeowners deserve praise. We celebrate the clients who treat contractors right — they make this work meaningful.</p></div>
-        <div class="pillar"><div class="pillar-icon">🤝</div><h3>Community</h3><p>Contractors and great clients, building trust together. Every honest report makes the whole industry stronger.</p></div>
-        <div class="pillar"><div class="pillar-icon">⚖️</div><h3>Fairness</h3><p>We celebrate the good, flag the bad, and verify everything in between. Honesty goes both ways.</p></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- HOW IT WORKS -->
-  <div class="section-full" style="background:var(--charcoal)">
-    <div class="inner">
-      <div class="section-head"><h2>How it works</h2></div>
-      <div class="steps-grid">
-        <div class="step-card"><div class="step-num">01</div><h3>Search an address</h3><p>Look up any property before you bid. See all contractor reports tied to that address instantly.</p></div>
-        <div class="step-card"><div class="step-num">02</div><h3>Read the reports</h3><p>See payment scores, behavior ratings, and honest notes from verified contractors in your trade.</p></div>
-        <div class="step-card"><div class="step-num">03</div><h3>File a report</h3><p>After a job, leave an honest review. Your report protects every contractor who comes after you.</p></div>
-        <div class="step-card"><div class="step-num">04</div><h3>Stay protected</h3><p>Get alerts when an address you've flagged matches a new job inquiry in your area.</p></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- EARLY ADOPTER -->
-  <div class="early-band">
-    <div class="early-inner">
-      <div class="early-top">
-        <div class="early-text">
-          <div class="eyebrow">🚀 Early access — limited spots</div>
-          <h2>Be part of something <span>bigger than a job.</span></h2>
-          <p>Flaggedoor is just getting started — and the contractors who join now aren't just users. They're founding members. They're the reason this platform exists. They're the ones who said <em style="color:var(--text)">"enough is enough."</em></p>
-          <p>Join early and you'll help shape how this platform grows. Your voice matters here.</p>
-          <div class="early-perks">
-            <div class="perk"><div class="perk-check"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><div class="perk-text"><strong>Free access forever</strong> — early members never pay to search</div></div>
-            <div class="perk"><div class="perk-check"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><div class="perk-text"><strong>Founding member badge</strong> — recognized as a builder of this community</div></div>
-            <div class="perk"><div class="perk-check"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><div class="perk-text"><strong>Shape the platform</strong> — your feedback directly influences what we build next</div></div>
-            <div class="perk"><div class="perk-check"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><div class="perk-text"><strong>First to know</strong> — get notified the moment full reports go live in your area</div></div>
-          </div>
-        </div>
-        <div class="early-card">
-          <h3>Join the movement</h3>
-          <div class="sub">Free to join. No credit card. No spam. Ever.</div>
-          <div class="early-form" id="early-form">
-            <input type="text" id="early-name" placeholder="Your name" />
-            <input type="email" id="early-email" placeholder="Your email address" />
-            <select id="early-trade">
-              <option value="">Your trade...</option>
-              <option>Plumbing</option><option>Electrical</option><option>HVAC</option>
-              <option>Roofing</option><option>Painting</option><option>Landscaping</option>
-              <option>General contracting</option><option>Flooring</option>
-              <option>Masonry</option><option>Power washing</option><option>Other</option>
-            </select>
-            <button class="btn btn-red" style="width:100%;padding:13px;font-size:15px;font-weight:600;justify-content:center;" onclick="submitEarly()">⚑ Claim my spot</button>
-          </div>
-          <div id="early-success" style="display:none;text-align:center;padding:1rem 0;">
-            <div style="font-size:32px;margin-bottom:10px;">✅</div>
-            <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:6px;">You're in!</div>
-            <div style="font-size:14px;color:var(--muted)">Welcome to Flaggedoor. We'll be in touch soon.</div>
-          </div>
-          
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- TRADES -->
-  <div class="section-full">
-    <div class="inner">
-      <div class="section-head"><h2>Browse by trade</h2></div>
-      <div class="trades-wrap">
-        <div class="trade-tag" onclick="show('search')">🔧 Plumbing</div>
-        <div class="trade-tag" onclick="show('search')">⚡ Electrical</div>
-        <div class="trade-tag" onclick="show('search')">🏠 Roofing</div>
-        <div class="trade-tag" onclick="show('search')">❄️ HVAC</div>
-        <div class="trade-tag" onclick="show('search')">🖌️ Painting</div>
-        <div class="trade-tag" onclick="show('search')">🌿 Landscaping</div>
-        <div class="trade-tag" onclick="show('search')">🔨 General contracting</div>
-        <div class="trade-tag" onclick="show('search')">🪵 Flooring</div>
-        <div class="trade-tag" onclick="show('search')">🧱 Masonry</div>
-        <div class="trade-tag" onclick="show('search')">💧 Power washing</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- CTA -->
-  <div class="cta-band">
-    <h2>Stop getting burned. Start getting informed.</h2>
-    <p>Free for all contractors. No credit card required. Your community needs you.</p>
-    <div class="cta-btns">
-      <button class="btn btn-red btn-lg" onclick="openPopup()">Join Flaggedoor free</button>
-      <button class="btn btn-ghost btn-lg" onclick="show('story')">Read our story →</button>
-    </div>
-  </div>
-
-  <footer>
-    <span>© 2026 Flaggedoor. All rights reserved. Built by a contractor, for contractors.</span>
-    <div class="footer-links">
-      <a onclick="show('story')">Our Story</a>
-      <a href="privacy.html">Privacy</a><a href="mailto:flaggeddoor@gmail.com">Contact</a>
-    </div>
-  </footer>
-</div>
-
-<!-- ═══════ OUR STORY ═══════ -->
-<div id="story" class="page">
-  <div class="story-wrap">
-    <div class="story-eyebrow">Our story</div>
-    <h1>We got tired of being <span>the last to know.</span></h1>
-    <div class="story-lead">"I showed up to a job once not knowing that three other contractors before me had been stiffed by the same client. Nobody told me. Nobody could. There was nowhere to look. That ends now."<br>— The Founder, Flaggedoor</div>
-    <div class="story-body">
-      <p>Flaggedoor was born out of frustration — the kind that comes after you've done everything right. You showed up on time. You did the work. You did it well. And then they didn't pay. Or they threatened you with a bad review to knock down your invoice. Or they kept adding work without adding money.</p>
-      <p>The founder of Flaggedoor has been in the trades for years, running a power washing company in Maryland. And like most contractors, he learned the hard way that the marketplace is stacked against us. Homeowners can leave reviews. Homeowners can post complaints. Homeowners can find out everything about a contractor before they hire one.</p>
-      <p><strong>But contractors? We show up blind.</strong></p>
-      <p>There's no system. No database. No warning. No way to know that the address you're about to drive to has burned four contractors before you. You just find out the hard way — after the work is done and the invoice goes unanswered.</p>
-      <p>Flaggedoor is the answer to that problem. It's a platform built on one simple idea: <strong>contractors deserve to know what they're walking into.</strong></p>
-      <p>And here's something we mean with everything we've got: <strong>most homeowners are incredible.</strong> They save up for months. They trust you with their home. They make you coffee in the morning and thank you when the job is done. Those people are the reason this work is worth doing — and Flaggedoor celebrates them just as loudly as it flags the ones who don't pay.</p>
-      <p>We're not here to bash homeowners. We're here to tell the truth about all of them — the great ones and the ones who take advantage. A highly rated address on Flaggedoor is a badge of honor. Contractors should know about those too, so they can walk into a job with confidence instead of anxiety.</p>
-      <p>This platform was built by the trades, for the trades. Every feature, every decision, every line of this site was shaped by real experience in the field. We know what it feels like to get burned. And we built this so it happens less.</p>
-    </div>
-    <hr class="story-divider">
-    <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:1.25rem;">What we stand for</div>
-    <div class="story-values">
-      <div class="value-card"><div class="icon">🛡️</div><h3>Contractor first</h3><p>Every decision we make starts with one question: does this protect contractors?</p></div>
-      <div class="value-card"><div class="icon">🔍</div><h3>Radical transparency</h3><p>The truth, plainly stated. No corporate speak. No sugarcoating.</p></div>
-      <div class="value-card"><div class="icon">🤝</div><h3>Community over competition</h3><p>When one contractor shares a report, every contractor wins. That's the whole point.</p></div>
-      <div class="value-card"><div class="icon">⚖️</div><h3>Fairness</h3><p>We verify reports. We allow disputes. We believe in getting it right.</p></div>
-    </div>
-    <hr class="story-divider">
-    <div class="founder-sig">
-      <div class="founder-avatar">💧</div>
-      <div>
-        <div class="founder-name">The Founder</div>
-        <div class="founder-title">Power washing contractor, Maryland · Founder of Flaggedoor</div>
-      </div>
-    </div>
-    <div class="story-cta">
-      <h3>This is your platform too.</h3>
-      <p>Join Flaggedoor free today — help us build something the trades have needed for a long time. Your early membership matters more than you know.</p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-        <button class="btn btn-red btn-lg" onclick="openPopup()">Join free — claim your spot</button>
-        <button class="btn btn-ghost btn-lg" onclick="show('form')">File your first report</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════ EMAIL POPUP ═══════ -->
-<div class="popup-overlay" id="email-popup">
-  <div class="popup-box">
-    <button class="popup-close" onclick="closePopup()">×</button>
-    <div id="popup-form">
-      <div style="width:44px;height:44px;background:var(--red);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:1rem;">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M3 6l9-3 9 3v6c0 5.25-3.75 9.75-9 11-5.25-1.25-9-5.75-9-11V6z"/></svg>
-      </div>
-      <div style="font-size:11px;color:var(--red);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Free early access</div>
-      <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:8px;letter-spacing:-0.02em;">Join the movement.</div>
-      <div style="font-size:14px;color:var(--muted);margin-bottom:1.5rem;line-height:1.6;">Be a founding member of Flaggedoor. The platform built by contractors, for contractors. Free forever for early members.</div>
-      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:1rem;">
-        <input class="popup-input" type="text" id="pop-name" placeholder="Your name" />
-        <input class="popup-input" type="email" id="pop-email" placeholder="Your email address" />
-        <select class="popup-select" id="pop-trade">
-          <option value="">Select your trade...</option>
-          <option>Plumbing</option><option>Electrical</option><option>HVAC</option>
-          <option>Roofing</option><option>Painting</option><option>Landscaping</option>
-          <option>General contracting</option><option>Flooring</option>
-          <option>Masonry</option><option>Power washing</option><option>Other</option>
-        </select>
-      </div>
-      <button onclick="submitPopup()" style="width:100%;background:var(--red);color:#fff;border:none;border-radius:var(--radius);padding:13px;font-size:15px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;">⚑ Claim my founding member spot</button>
-      <div style="font-size:11px;color:var(--muted2);text-align:center;margin-top:10px;">No credit card. No spam. Unsubscribe anytime.</div>
-    </div>
-    <div id="popup-success" style="display:none;text-align:center;padding:1rem 0;">
-      <div style="font-size:48px;margin-bottom:12px;">🎉</div>
-      <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:8px;">You're a founding member!</div>
-      <div style="font-size:14px;color:var(--muted);line-height:1.6;">Welcome to Flaggedoor. You're part of something real. We'll be in touch soon with updates.</div>
-    </div>
-  </div>
-</div>
-
+</section>
+<section class="light band"><div class="wrap two-col">
+  <h2>Most homeowners are great. Say so.</h2>
+  <div><p>They save up for months, trust you with their home and pay the day you finish. A good report tells the next contractor they're in good hands.</p><p>And when a job goes wrong, the next crew deserves to know that too.</p><div class="actions"><a class="btn" href="report.html">File a report</a><a class="btn quiet" href="story.html">Read our story</a></div></div>
+</div></section>
+<section class="wrap band join" id="join">
+  <div><h2>Get in early.</h2><p class="lead">Flaggedoor is brand new. The contractors who join now decide what it becomes. It's free, and there's no credit card.</p></div>
+  <form id="join-form"><label for="j-name">Name</label><input id="j-name" autocomplete="name" maxlength="100" required><label for="j-email">Email</label><input id="j-email" type="email" autocomplete="email" maxlength="200" required><label for="j-trade">Trade</label><select id="j-trade" required><option value="">Choose one</option><option>Plumbing</option><option>Electrical</option><option>HVAC</option><option>Roofing</option><option>Painting</option><option>Landscaping</option><option>General contracting</option><option>Flooring</option><option>Masonry</option><option>Power washing</option><option>Other</option></select><button>Join free</button><p class="hint">By joining you agree to our <a href="terms.html">terms</a> and <a href="privacy.html">privacy page</a>.</p><div id="message" role="status"></div></form>
+</section>
+</main>
+<footer><div><span>© 2026 Flaggedoor. Built by a contractor, for contractors.</span><a href="share.html">Share</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:flaggeddoor@gmail.com">Contact</a></div></footer>
 <script src="config.js"></script>
 <script>
-  function show(page) {
-    if (page === 'search') { location.href = 'search.html'; return; }
-    if (page === 'form') { location.href = 'report.html'; return; }
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.getElementById(page).classList.add('active');
-    window.scrollTo(0,0);
+const porch = $("porch");
+setTimeout(() => porch.classList.add("open"), 700);
+$("door").onclick = () => porch.classList.toggle("open");
+$("home-search").onfocus = () => porch.classList.add("open");
+const seen = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { e.target.classList.add("play"); seen.unobserve(e.target); } }), { threshold: .5 });
+document.querySelectorAll("[data-play]").forEach(n => seen.observe(n));
+json("reviews?select=address,city,state,zip,trade,rating,comments&order=created_at.desc&limit=3").then(rows => {
+  for (const r of rows) {
+    const c = el("a", "", "card"); c.href = "search.html?q=" + encodeURIComponent(r.address + ", " + r.zip);
+    c.append(el("h3", r.address), el("div", r.city + ", " + r.state, "muted"), stars(r.rating), el("p", r.comments.length > 130 ? r.comments.slice(0, 130) + "..." : r.comments));
+    $("recent-cards").append(c);
   }
-
-  function doSearch() {
-    const val = document.getElementById('home-search').value.trim();
-    location.href = 'search.html' + (val ? '?q=' + encodeURIComponent(val) : '');
-  }
-
-  async function join(name, email, trade, button) {
-    button.disabled = true;
-    try {
-      await api('signups', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ name, email, trade }) });
-      return true;
-    } catch (e) {
-      alert("That didn't go through. Please check your email address and try again.");
-      return false;
-    } finally { button.disabled = false; }
-  }
-
-  // Show the newest approved reports. The section stays hidden until there are some.
-  api('reviews?select=address,city,state,zip,trade,rating,comments&order=created_at.desc&limit=4').then(r => r.json()).then(rows => {
-    const el = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; n.textContent = text || ''; return n; };
-    for (const r of rows) {
-      const place = r.address + ', ' + r.city;
-      const card = el('div', 'review-card');
-      card.onclick = () => { location.href = 'search.html?q=' + encodeURIComponent(place); };
-      card.append(el('div', 'card-address', r.address), el('div', 'card-city', r.city + ', ' + r.state + ' ' + r.zip), el('div', 'card-meta', r.trade),
-        el('div', 'card-quote', r.comments.length > 140 ? r.comments.slice(0, 140) + '...' : r.comments), el('span', 'stars', '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating)));
-      document.getElementById('recent-cards').append(card);
-    }
-    document.getElementById('recent').hidden = !rows.length;
-  }).catch(() => {});
-
-  async function submitEarly() {
-    const name = document.getElementById('early-name').value.trim();
-    const email = document.getElementById('early-email').value.trim();
-    const trade = document.getElementById('early-trade').value;
-    if (!name) { alert('Please enter your name.'); return; }
-    if (!email || !email.includes('@')) { alert('Please enter a valid email.'); return; }
-    if (!trade) { alert('Please select your trade.'); return; }
-    if (!await join(name, email, trade, document.querySelector('#early-form button'))) return;
-    document.getElementById('early-form').style.display = 'none';
-    document.getElementById('early-success').style.display = 'block';
-  }
-
-  function openPopup() {
-    document.getElementById('email-popup').style.display = 'flex';
-  }
-
-  function closePopup() {
-    document.getElementById('email-popup').style.display = 'none';
-    localStorage.setItem('fd-popup-seen', 'true');
-  }
-
-  async function submitPopup() {
-    const name = document.getElementById('pop-name').value.trim();
-    const email = document.getElementById('pop-email').value.trim();
-    const trade = document.getElementById('pop-trade').value;
-    if (!name) { alert('Please enter your name.'); return; }
-    if (!email || !email.includes('@')) { alert('Please enter a valid email.'); return; }
-    if (!trade) { alert('Please select your trade.'); return; }
-    if (!await join(name, email, trade, document.querySelector('#popup-form button'))) return;
-    document.getElementById('popup-form').style.display = 'none';
-    document.getElementById('popup-success').style.display = 'block';
-    localStorage.setItem('fd-popup-seen', 'true');
-    setTimeout(() => closePopup(), 4000);
-  }
-
-  // Auto popup after 15 seconds
-  setTimeout(() => {
-    if (!localStorage.getItem('fd-popup-seen')) {
-      openPopup();
-    }
-  }, 15000);
-
-  document.getElementById('home-search').addEventListener('keydown', e => {
-    if (e.key === 'Enter') doSearch();
-  });
-
-  // Close popup clicking outside
-  document.getElementById('email-popup').addEventListener('click', function(e) {
-    if (e.target === this) closePopup();
-  });
+  $("recent").hidden = !rows.length;
+}).catch(() => {});
+$("join-form").onsubmit = e => submit(e, async () => {
+  const email = $("j-email").value.trim();
+  await api("signups", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ name: $("j-name").value.trim(), email, trade: $("j-trade").value }) });
+  const link = await sendLoginLink(email).catch(() => ({ ok: false }));
+  e.target.reset();
+  say(link.ok ? "You're in. Check your email for your login link." : "You're in. We saved your details. You can search and file reports right now.");
+});
 </script>
 </body>
 </html>

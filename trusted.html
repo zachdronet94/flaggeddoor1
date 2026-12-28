@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trusted contractors | Flaggedoor</title>
+<meta name="description" content="Contractors with 10 years or more in business.">
+<meta name="theme-color" content="#17181a">
+<meta property="og:title" content="Trusted contractors | Flaggedoor">
+<meta property="og:description" content="Contractors with 10 years or more in business.">
+<meta property="og:image" content="https://www.flaggedoor.com/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="flaggedoor.css">
+</head>
+<body>
+<header class="bar"><nav aria-label="Main"><a class="logo" href="/">Flagged<span>oor</span></a><div class="links" id="links"><a href="search.html">Search</a><a href="report.html">File a report</a><a href="trusted.html" aria-current="page">Trusted</a><a href="story.html">Our story</a></div><a class="btn small" id="me" href="account.html">Log in</a><button id="menu" aria-expanded="false" aria-controls="links">Menu</button></nav></header>
+<main class="page">
+
+  <h1>Trusted contractors</h1>
+  <p class="lead">These businesses told us they've been going for 10 years or more, and we looked at the proof they sent. It's not a guarantee of their work, so do your own checks too.</p>
+  <div id="message" role="status">Loading...</div>
+  <div id="list"></div>
+  <div class="card"><h3>Been at it 10 years or more?</h3><p>Send us your license or insurance paper and we'll check it. Trusted contractors get a badge on every report they file.</p><p><a class="btn" href="account.html#badge">Apply to be trusted</a></p></div>
+  
+</main>
+<footer><div><span>© 2026 Flaggedoor. Built by a contractor, for contractors.</span><a href="share.html">Share</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:flaggeddoor@gmail.com">Contact</a></div></footer>
+<script src="config.js"></script>
+<script>
+rpc("trusted_list").then(r => r.json()).then(rows => {
+  say(rows.length ? "" : "No one's listed yet. You could be the first.");
+  for (const c of rows) {
+    const card = el("article", "", "card"); card.append(el("h3", c.business_name), el("div", c.trade + " in " + c.area + ", since " + c.started_year, "muted"));
+    if (/^https?:\/\//.test(c.website || "")) { const a = el("a", "Website", "dispute"); a.href = c.website; a.rel = "nofollow noopener"; a.target = "_blank"; card.append(a); }
+    $("list").append(card);
+  }
+}).catch(() => say("The list isn't loading right now. Please try again in a minute."));
+</script>
+</body>
+</html>

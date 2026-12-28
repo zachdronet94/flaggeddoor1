@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Back office | Flaggedoor</title>
+<meta name="description" content="Flaggedoor back office.">
+<meta name="theme-color" content="#17181a">
+<meta property="og:title" content="Back office | Flaggedoor">
+<meta property="og:description" content="Flaggedoor back office.">
+<meta property="og:image" content="https://www.flaggedoor.com/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="flaggedoor.css">
+</head>
+<body>
+<header class="bar"><nav aria-label="Main"><a class="logo" href="/">Flagged<span>oor</span></a><div class="links" id="links"><a href="search.html">Search</a><a href="report.html">File a report</a><a href="trusted.html">Trusted</a><a href="story.html">Our story</a></div><a class="btn small" id="me" href="account.html">Log in</a><button id="menu" aria-expanded="false" aria-controls="links">Menu</button></nav></header>
+<main class="page wide">
+<div id="locked"><h1>Back office</h1><p class="lead" id="gate">Loading...</p></div>
+<div id="desk" hidden><h1>Back office</h1>
+<div class="tabs" role="tablist"><span class="glide" id="glide"></span><button role="tab" data-tab="waiting">Waiting</button><button role="tab" data-tab="people">People</button><button role="tab" data-tab="reports">Reports</button><button role="tab" data-tab="signups">Signups</button></div>
+<div id="message" role="status"></div>
+<section id="waiting"></section>
+<section id="people"><div class="tools"><input id="p-find" type="search" aria-label="Find a person" placeholder="Name, business, email or address"><select id="p-kind" aria-label="Show"><option value="">Everyone</option><option value="trusted">Trusted</option><option value="verified">Verified</option><option value="reports">Has filed reports</option><option value="guest">No account</option></select></div><div id="p-list"></div></section>
+<section id="reports"><div class="tools"><input id="r-find" type="search" aria-label="Find a report" placeholder="Address, city, ZIP, email or words"><select id="r-kind" aria-label="Show"><option value="">All reports</option><option value="pending">Waiting</option><option value="approved">Live</option><option value="rejected">Not published</option></select></div><div id="r-list"></div></section>
+<section id="signups"><div class="actions" style="margin:0 0 8px"><button class="quiet small" id="csv">Download list</button></div><div id="s-list"></div></section></div>
+</main>
+<footer><div><span>© 2026 Flaggedoor. Built by a contractor, for contractors.</span><a href="share.html">Share</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:flaggeddoor@gmail.com">Contact</a></div></footer>
+<script src="config.js"></script>
+<script>
+let data, people = [];
+const openPeople = new Set(), words = { pending: "Waiting", approved: "Live", rejected: "Not published", verified: "Verified", trusted: "Trusted" };
+const day = d => d ? new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "never", many = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+function openTab(name) {
+  document.querySelectorAll("[role=tab]").forEach(t => t.setAttribute("aria-selected", t.dataset.tab === name));
+  document.querySelectorAll("#desk section").forEach(s => { s.hidden = s.id !== name; });
+  const on = document.querySelector("[aria-selected=true]"); $("glide").style.width = on.offsetWidth + "px"; $("glide").style.transform = "translateX(" + on.offsetLeft + "px)";
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => openTab(b.dataset.tab));
+addEventListener("resize", () => { const on = document.querySelector("[aria-selected=true]"); if (on) openTab(on.dataset.tab); });
+const decide = (kind, item, decision) => async () => { await rpc("admin_decide", { kind, item: String(item), decision }); await load(); };
+function reportView(r, cls, showWho) {
+  const c = el("div", "", cls), top = el("div", "", "line"), a = el("div", "", "actions");
+  top.append(el("h3", r.address + ", " + r.city + ", " + r.state + " " + r.zip), el("span", words[r.status], "pill " + r.status));
+  c.append(top, stars(r.rating), el("div", r.trade + ", filed " + day(r.created_at) + ". Payment: " + r.paid.toLowerCase() + ".", "muted"), el("p", r.comments));
+  if (showWho) c.append(el("div", "From " + r.reviewer_email + (r.badge ? ", " + r.badge : "") + (r.user_id ? "" : ", not logged in"), "hint"));
+  if (r.status !== "approved") a.append(btn("Approve", "small", decide("report", r.id, "approved")));
+  if (r.status !== "rejected") a.append(btn(r.status === "approved" ? "Take down" : "Reject", "quiet small", decide("report", r.id, "rejected")));
+  c.append(a); return c;
+}
+async function openProof(path) {
+  const tab = window.open("", "_blank");
+  try {
+    const res = await fetch(SUPABASE_URL + "/storage/v1/object/sign/proofs/" + path.split("/").map(encodeURIComponent).join("/"), { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + await getToken(), "Content-Type": "application/json" }, body: JSON.stringify({ expiresIn: 300 }) });
+    if (!res.ok) throw new Error();
+    const url = SUPABASE_URL + "/storage/v1" + (await res.json()).signedURL;
+    if (tab) { tab.opener = null; tab.location = url; } else location.href = url;
+  } catch (e) { if (tab) tab.close(); throw e; }
+}
+function businessView(b, email, cls) {
+  const c = el("div", "", cls), top = el("div", "", "line"), a = el("div", "", "actions"), id = b.user_id;
+  top.append(el("h3", b.business_name), el("span", words[b.status], "pill " + b.status));
+  c.append(top, el("div", b.trade + " in " + b.area + ", since " + b.started_year, "muted"), el("p", "License: " + (b.license || "none given") + "\nWebsite: " + (b.website || "none given") + "\nEmail: " + email + "\nPublic listing: " + (b.listed ? "yes" : "no")));
+  if (b.proof_path) a.append(btn("Open proof", "quiet small", () => openProof(b.proof_path)));
+  if (b.status !== "verified") a.append(btn("Verify", "small", decide("contractor", id, "verified")));
+  if (b.status !== "trusted" && b.proof_path && new Date().getFullYear() - b.started_year >= 10) a.append(btn("Mark trusted", "small", decide("contractor", id, "trusted")));
+  if (b.status !== "rejected") a.append(btn(b.status === "pending" ? "Reject" : "Remove badge", "quiet small", decide("contractor", id, "rejected")));
+  c.append(a); return c;
+}
+function gather() {
+  const names = {}; data.signups.forEach(s => { names[s.email.toLowerCase()] = s; });
+  const byId = {}, guests = {};
+  people = data.people.map(p => byId[p.id] = { ...p, key: p.id, reports: [], name: (names[(p.email || "").toLowerCase()] || {}).name });
+  for (const r of data.reports) {
+    if (r.user_id && byId[r.user_id]) { byId[r.user_id].reports.push(r); continue; }
+    const k = r.reviewer_email.toLowerCase();
+    if (!guests[k]) people.push(guests[k] = { key: "guest:" + k, guest: true, email: r.reviewer_email, created_at: r.created_at, reports: [], alerts: 0, name: (names[k] || {}).name });
+    guests[k].reports.push(r);
+  }
+}
+function drawPeople() {
+  const find = $("p-find").value.trim().toLowerCase(), kind = $("p-kind").value;
+  const rows = people.filter(p => (!find || JSON.stringify([p.email, p.name, p.business && p.business.business_name, p.reports.map(r => r.address + " " + r.city + " " + r.zip)]).toLowerCase().includes(find))
+    && (!kind || (kind === "reports" ? p.reports.length : kind === "guest" ? p.guest : p.business && p.business.status === kind)));
+  $("p-list").replaceChildren(...(rows.length ? rows.map(p => {
+    const d = el("details", "", "card person"), s = el("summary"), who = el("div"), body = el("div", "", "body");
+    who.append(el("h3", (p.business && p.business.business_name) || p.name || p.email), el("div", p.email + (p.guest ? ", no account" : ""), "muted"));
+    s.append(who, el("div", many(p.reports.length, "report") + (p.guest ? "" : ", " + many(p.alerts, "alert")), "counts"));
+    body.append(el("div", p.guest ? "First report " + day(p.reports[p.reports.length - 1].created_at) + ". They typed this email themselves, so it isn't confirmed." : "Joined " + day(p.created_at) + ". Last login " + day(p.last_sign_in_at) + ".", "hint"));
+    if (p.business) body.append(businessView(p.business, p.email, "item"));
+    p.reports.forEach(r => body.append(reportView(r, "item")));
+    d.open = openPeople.has(p.key); d.ontoggle = () => d.open ? openPeople.add(p.key) : openPeople.delete(p.key);
+    d.append(s, body); return d;
+  }) : [el("p", "No one matches.", "muted")]));
+}
+function drawReports() {
+  const find = $("r-find").value.trim().toLowerCase(), kind = $("r-kind").value;
+  const rows = data.reports.filter(r => (!kind || r.status === kind) && (!find || [r.address, r.city, r.state, r.zip, r.reviewer_email, r.comments].join(" ").toLowerCase().includes(find)));
+  $("r-list").replaceChildren(...(rows.length ? rows.map(r => reportView(r, "card", true)) : [el("p", "No reports match.", "muted")]));
+}
+async function load() {
+  data = await (await rpc("admin_data")).json();
+  if (!data) return false;
+  gather(); drawPeople(); drawReports();
+  const reports = data.reports.filter(r => r.status === "pending").reverse(), firms = data.people.filter(p => p.business && p.business.status === "pending"), n = reports.length + firms.length;
+  document.querySelector("[data-tab=waiting]").textContent = "Waiting" + (n ? " (" + n + ")" : "");
+  $("waiting").replaceChildren(...(n ? [...reports.map(r => reportView(r, "card", true)), ...firms.map(p => businessView(p.business, p.email, "card"))] : [el("p", "All caught up. Nothing is waiting for you.", "muted")]));
+  $("s-list").replaceChildren(...(data.signups.length ? data.signups.map(s => { const c = el("div", "", "card line"), t = el("div"); t.append(el("h3", s.name), el("div", s.email, "muted")); c.append(t, el("div", s.trade + ", " + day(s.created_at), "counts")); return c; }) : [el("p", "No one has joined from the homepage yet.", "muted")]));
+  const on = document.querySelector("[aria-selected=true]"); if (on && !$("desk").hidden) openTab(on.dataset.tab);
+  return true;
+}
+$("p-find").oninput = $("p-kind").onchange = drawPeople; $("r-find").oninput = $("r-kind").onchange = drawReports;
+$("csv").onclick = () => {
+  const cell = v => '"' + String(v).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"';
+  const a = el("a"); a.href = URL.createObjectURL(new Blob([["Name,Email,Trade,Joined", ...data.signups.map(s => [s.name, s.email, s.trade, day(s.created_at)].map(cell).join(","))].join("\r\n")], { type: "text/csv" })); a.download = "flaggedoor-signups.csv"; a.click();
+};
+(async () => {
+  try {
+    if (!await getToken()) { $("gate").textContent = "Log in with your admin email to open this page."; return; }
+    if (!await load()) { $("gate").textContent = "This page is only for the Flaggedoor team."; return; }
+    $("locked").hidden = true; $("desk").hidden = false; openTab("waiting");
+  } catch (e) { $("gate").textContent = "This page isn't loading right now. Please refresh it."; }
+})();
+</script>
+</body>
+</html>
