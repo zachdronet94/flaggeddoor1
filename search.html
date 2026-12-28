@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search an address | Flaggedoor</title>
+<link rel="stylesheet" href="flaggedoor.css">
+</head>
+<body>
+<nav>
+  <a class="logo" href="/">Flagged<span>oor</span></a>
+  <a href="/">Home</a>
+  <a href="search.html" aria-current="page">Search</a>
+  <a href="report.html">File a report</a>
+</nav>
+<main>
+  <h1>Search an address</h1>
+  <p class="muted">Look up a street address, city or ZIP before you bid.</p>
+  <form class="search" id="form">
+    <input id="q" type="search" aria-label="Address, city or ZIP" placeholder="Address, city or ZIP" maxlength="120" required>
+    <button style="margin:0">Search</button>
+  </form>
+  <div id="message" role="status"></div>
+  <div id="results"></div>
+  <p class="muted" style="margin-top:48px"><a href="privacy.html">Privacy</a> · <a href="mailto:flaggeddoor@gmail.com">Contact</a></p>
+</main>
+<script src="config.js"></script>
+<script>
+const q = document.getElementById("q"), message = document.getElementById("message"), results = document.getElementById("results");
+
+function add(parent, tag, text, cls) {
+  const el = document.createElement(tag);
+  el.textContent = text; // plain text only, so a review can't inject code
+  if (cls) el.className = cls;
+  parent.append(el);
+  return el;
+}
+
+let latest = 0;
+async function search(text) {
+  const words = text.toLowerCase().replace(/[^a-z0-9\s-]/g, " ").split(/\s+/).filter(Boolean).slice(0, 10);
+  results.replaceChildren();
+  if (!words.length) { message.textContent = "Type an address, city or ZIP."; return; }
+  const mine = ++latest;
+  message.textContent = "Searching...";
+  const filters = words.map(w => "search_text=ilike." + encodeURIComponent("*" + w + "*")).join("&");
+  try {
+    const res = await api("reviews?select=created_at,address,city,state,zip,trade,rating,paid,comments&" + filters + "&order=created_at.desc&limit=50");
+    const rows = await res.json();
+    if (mine !== latest) return;
+    message.textContent = rows.length ? rows.length + (rows.length === 1 ? " report found" : " reports found") : "No reports here yet. Worked at this address? Be the first to file one.";
+    for (const r of rows) {
+      const card = add(results, "article", "", "card");
+      add(card, "h2", r.address + ", " + r.city + ", " + r.state + " " + r.zip);
+      const stars = add(card, "div", "★".repeat(r.rating) + "☆".repeat(5 - r.rating), "stars");
+      stars.setAttribute("role", "img");
+      stars.setAttribute("aria-label", r.rating + " out of 5 stars");
+      add(card, "div", r.trade + " · Payment: " + r.paid + " · " + new Date(r.created_at).toLocaleDateString(), "muted");
+      add(card, "p", r.comments);
+    }
+  } catch (e) {
+    if (mine === latest) message.textContent = "Search isn't working right now. Please try again in a minute.";
+  }
+}
+
+document.getElementById("form").addEventListener("submit", e => {
+  e.preventDefault();
+  history.replaceState(null, "", "?q=" + encodeURIComponent(q.value));
+  search(q.value);
+});
+const start = new URLSearchParams(location.search).get("q");
+if (start) { q.value = start; search(start); }
+</script>
+</body>
+</html>

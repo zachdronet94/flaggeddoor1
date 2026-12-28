@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File a report | Flaggedoor</title>
+<link rel="stylesheet" href="flaggedoor.css">
+</head>
+<body>
+<nav>
+  <a class="logo" href="/">Flagged<span>oor</span></a>
+  <a href="/">Home</a>
+  <a href="search.html">Search</a>
+  <a href="report.html" aria-current="page">File a report</a>
+</nav>
+<main>
+  <h1>File a report</h1>
+  <p class="muted">Good client or bad, tell other contractors how the job went. We check every report before it goes live.</p>
+  <form id="form">
+    <label for="address">Street address</label>
+    <input id="address" name="address" minlength="5" maxlength="120" required>
+    <div class="row">
+      <div><label for="city">City</label><input id="city" name="city" minlength="2" maxlength="60" required></div>
+      <div><label for="state">State</label><input id="state" name="state" pattern="[A-Za-z]{2}" maxlength="2" placeholder="MD" title="Two letters, like MD" required></div>
+      <div><label for="zip">ZIP</label><input id="zip" name="zip" pattern="[0-9]{5}" maxlength="5" inputmode="numeric" title="Five digits" required></div>
+    </div>
+    <label for="trade">Your trade</label>
+    <select id="trade" name="trade" required>
+      <option value="">Choose one</option>
+      <option>Plumbing</option><option>Electrical</option><option>HVAC</option><option>Roofing</option><option>Painting</option><option>Landscaping</option><option>General contracting</option><option>Flooring</option><option>Masonry</option><option>Power washing</option><option>Other</option>
+    </select>
+    <label for="rating">Overall rating</label>
+    <select id="rating" name="rating" required>
+      <option value="">Choose one</option>
+      <option value="5">5 - Great client</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Difficult</option><option value="1">1 - Would not work here again</option>
+    </select>
+    <label for="paid">Did they pay?</label>
+    <select id="paid" name="paid" required>
+      <option value="">Choose one</option>
+      <option>On time</option><option>Late</option><option>Partly</option><option>Not paid</option>
+    </select>
+    <label for="comments">What happened?</label>
+    <textarea id="comments" name="comments" rows="6" minlength="20" maxlength="1500" aria-describedby="rules" required></textarea>
+    <div class="muted" id="rules">Stick to facts from your own job. Leave out names, phone numbers and anything about someone's personal life.</div>
+    <label for="reviewer_email">Your email</label>
+    <input id="reviewer_email" name="reviewer_email" type="email" maxlength="200" aria-describedby="private" required>
+    <div class="muted" id="private">Kept private. We only use it to verify your report.</div>
+    <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" style="width:20px;height:20px;flex:none;margin-top:3px" required> I worked at this address and this report is true.</label>
+    <button id="send">Send report</button>
+  </form>
+  <div id="message" role="status"></div>
+  <p class="muted" style="margin-top:48px"><a href="privacy.html">Privacy</a> · <a href="mailto:flaggeddoor@gmail.com">Contact</a></p>
+</main>
+<script src="config.js"></script>
+<script>
+const form = document.getElementById("form"), message = document.getElementById("message"), send = document.getElementById("send");
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(form));
+  for (const k in data) data[k] = data[k].trim();
+  data.state = data.state.toUpperCase();
+  data.rating = Number(data.rating);
+  send.disabled = true;
+  message.textContent = "Sending...";
+  try {
+    await api("reviews", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(data) });
+    form.reset();
+    form.hidden = true;
+    message.textContent = "Thanks. We got your report and will check it before it goes live.";
+  } catch (err) {
+    message.textContent = "That didn't send. Check the form and try again.";
+  }
+  send.disabled = false;
+});
+</script>
+</body>
+</html>
