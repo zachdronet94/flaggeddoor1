@@ -10,8 +10,10 @@
 <meta property="og:description" content="Tell other contractors how a job went.">
 <meta property="og:image" content="https://www.flaggedoor.com/share.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="flaggedoor.css">
+<link rel="icon" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/flaggedoor.css">
 </head>
 <body>
 <header class="bar"><nav aria-label="Main"><a class="logo" href="/">Flagged<span>oor</span></a><div class="links" id="links"><a href="search.html">Search</a><a href="report.html" aria-current="page">File a report</a><a href="trusted.html">Trusted</a><a href="story.html">Our story</a></div><a class="btn small" id="me" href="account.html">Log in</a><button id="menu" aria-expanded="false" aria-controls="links">Menu</button></nav></header>
@@ -26,7 +28,7 @@
 <div class="label">Would you work for them again?</div><fieldset class="choices" aria-label="Overall rating"><label><input type="radio" name="rating" value="5" required><span>Any time</span></label><label><input type="radio" name="rating" value="4" required><span>Yes</span></label><label><input type="radio" name="rating" value="3" required><span>Maybe</span></label><label><input type="radio" name="rating" value="2" required><span>Probably not</span></label><label><input type="radio" name="rating" value="1" required><span>Never</span></label></fieldset>
 <div class="label">Did they pay?</div><fieldset class="choices" aria-label="Payment"><label><input type="radio" name="paid" value="On time" required><span>On time</span></label><label><input type="radio" name="paid" value="Late" required><span>Late</span></label><label><input type="radio" name="paid" value="Partly" required><span>Partly</span></label><label><input type="radio" name="paid" value="Not paid" required><span>Not paid</span></label></fieldset>
 <label for="comments">What happened?</label><textarea id="comments" name="comments" rows="6" minlength="20" maxlength="1500" aria-describedby="rules" required></textarea>
-<div class="hint" id="rules">Stick to facts from your own job. Leave out names, phone numbers and anything personal.</div>
+<div class="hint" id="rules">Don't name the homeowner. We only keep the address. Leave out phone numbers and anything personal, and stick to facts from your own job.</div>
 <label for="reviewer_email">Your email</label><input id="reviewer_email" name="reviewer_email" type="email" autocomplete="email" maxlength="200" aria-describedby="private" required>
 <div class="hint" id="private">Never shown on the site. We only use it to check your report.</div>
 <label class="check"><input type="checkbox" id="agree" required><span>I did or quoted a job at this address, this report is true, and I agree to the <a href="terms.html">terms</a>.</span></label>
@@ -38,11 +40,17 @@
 <script src="config.js"></script>
 <script>
 if (session) { $("tip").hidden = true; me().then(u => { if (u) $("reviewer_email").value = u.email; }).catch(() => {}); }
-$("form").onsubmit = e => submit(e, async () => {
+const form = $("form"), KEY = "fd-draft";
+try { const d = JSON.parse(localStorage.getItem(KEY) || "{}"); for (const k in d) if (form.elements[k]) form.elements[k].value = d[k]; } catch (e) {}
+form.oninput = () => { try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(new FormData(form)))); } catch (e) {} };
+form.onsubmit = e => submit(e, async () => {
   const data = Object.fromEntries(new FormData(e.target)); for (const k in data) data[k] = data[k].trim();
+  const why = personal(data.comments);
+  if (why) { $("comments").focus(); throw { friendly: "It looks like you included " + why + ". Please take it out. We only keep the address." }; }
   data.state = data.state.toUpperCase(); data.rating = Number(data.rating);
   try { await api("reviews", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(data) }); }
   catch (err) { throw { friendly: "That didn't send. Check the form and try again." }; }
+  try { localStorage.removeItem(KEY); } catch (e) {}
   $("write").hidden = true; $("done").hidden = false; scrollTo(0, 0);
 });
 </script>

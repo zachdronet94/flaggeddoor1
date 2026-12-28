@@ -68,3 +68,11 @@ async function me() {
 }
 if (session) $("me").textContent = "Dashboard";
 $("menu").onclick = () => { const open = $("links").classList.toggle("show"); $("menu").setAttribute("aria-expanded", open); $("menu").textContent = open ? "Close" : "Menu"; };
+
+// Flaggedoor keeps addresses, never homeowner names. This catches the common slips; a person still reads every report.
+function personal(t) {
+  if (/[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(t)) return "an email address";
+  if (/(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/.test(t)) return "a phone number";
+  if (/\b(?:[Mm]rs?|[Mm]s|[Mm]iss|[Dd]r)\.?\s+[A-Z][a-z]+/.test(t) || /\b(?:named|called|name is|name was|name's)\s+[A-Z][a-z]+/.test(t) || /\b(?:[Hh]omeowner|[Oo]wner|[Cc]lient|[Cc]ustomer|[Hh]usband|[Ww]ife|[Tt]enant|[Ll]andlord),?\s+[A-Z][a-z]+\b/.test(t)) return "someone's name";
+  return "";
+}

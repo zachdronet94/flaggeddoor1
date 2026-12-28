@@ -10,14 +10,16 @@
 <meta property="og:description" content="Contractors share how jobs went, by address. Look one up before you bid.">
 <meta property="og:image" content="https://www.flaggedoor.com/share.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="flaggedoor.css">
+<link rel="icon" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/flaggedoor.css">
 </head>
 <body>
 <header class="bar"><nav aria-label="Main"><a class="logo" href="/">Flagged<span>oor</span></a><div class="links" id="links"><a href="search.html">Search</a><a href="report.html">File a report</a><a href="trusted.html">Trusted</a><a href="story.html">Our story</a></div><a class="btn small" id="me" href="account.html">Log in</a><button id="menu" aria-expanded="false" aria-controls="links">Menu</button></nav></header>
 <main>
-<section class="hero">
-  <div>
+<div class="walk" id="walk"><section class="hero">
+  <div class="pitch" id="pitch">
     <h1>Know before you knock.</h1>
     <p class="lead">Look up an address before you bid. See how the job went for the contractor who was there before you.</p>
     <form class="search" action="search.html"><input name="q" id="home-search" type="search" aria-label="Address, city or ZIP" placeholder="Address, city or ZIP" maxlength="120" required><button>Search</button></form>
@@ -28,10 +30,18 @@
     <div class="step"></div>
     <div class="found"><small>Example report</small><strong>12 Example Street</strong><div class="score" role="img" aria-label="5 out of 5 stars">★★★★★</div>Paid on time. Clear about what they wanted, and had the driveway empty when we got there.</div>
   </div>
-</section>
+  <div class="glow" id="glow"></div>
+</section></div>
+<section class="light band street-band"><div class="wrap">
+  <h2>Every door has a history. Open one.</h2>
+  <p style="margin-top:18px;max-width:34em">Homeowners can look you up before they hire you. Now you can do the same before you bid.</p>
+  <div class="street" id="street"><button class="stoop" style="--d:#c42525;--e:#9c1b1b" data-t="Paid the day we finished" data-s="5" data-x="Knew what they wanted, answered texts, and left the gate open for us." aria-label="Open door 12" aria-pressed="false"><span class="num">12</span><span class="jamb"><span class="mini"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span></span></button><button class="stoop" style="--d:#27507f;--e:#1b3b60" data-t="The job kept growing" data-s="2" data-x="Started as a deck repair. By Friday it was the deck, the shed and the fence, for the same price." aria-label="Open door 14" aria-pressed="false"><span class="num">14</span><span class="jamb"><span class="mini"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span></span></button><button class="stoop" style="--d:#2f6a4b;--e:#214d36" data-t="Tight parking, good people" data-s="4" data-x="No room for a trailer on the street. Bring the small truck and you will be fine." aria-label="Open door 16" aria-pressed="false"><span class="num">16</span><span class="jamb"><span class="mini"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span></span></button><button class="stoop" style="--d:#c08a2c;--e:#93681c" data-t="Still waiting on the final check" data-s="1" data-x="Signed off on the work, then stopped answering. It took three months and a lien notice." aria-label="Open door 18" aria-pressed="false"><span class="num">18</span><span class="jamb"><span class="mini"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span></span></button><button class="stoop" style="--d:#6d4a78;--e:#50355a" data-t="Would go back tomorrow" data-s="5" data-x="Paid the deposit on time and the balance in person. Made the whole crew lunch." aria-label="Open door 20" aria-pressed="false"><span class="num">20</span><span class="jamb"><span class="mini"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span></span></button></div>
+  <div class="learned" id="learned" role="status"><strong>Tap a door</strong><span>See the kind of thing a report tells you.</span></div>
+  <p class="fine">These are made-up examples, not real addresses.</p>
+</div></section>
 <section class="wrap" id="recent" hidden><h2>Latest reports</h2><div class="latest" id="recent-cards"></div></section>
 <section class="wrap band">
-  <h2>Homeowners can look you up. Now it goes both ways.</h2>
+  <h2>Built for the ten minutes before you quote.</h2>
   <div class="bento">
     <div data-play><div><h3>Search before you drive out</h3><p>Type a street, a city or a ZIP. Every live report for it comes up, good and bad.</p></div><div class="demo-search" aria-hidden="true"><span>12 Example St, Baltimore</span></div></div>
     <div data-play><div><h3>Get told when something changes</h3><p>Save an address. When a new report goes live, we email you.</p></div><div class="note" aria-hidden="true"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#17181a"/><path fill="#f5f4f2" d="M10 5h20v30H10z"/><path fill="#d52b2b" d="M12.5 7.500h15V35h-15z"/><circle cx="24.500" cy="22" r="1.700" fill="#ffd98c"/></svg><div><strong>New report</strong>An address you saved has a new report.</div></div></div>
@@ -39,10 +49,7 @@
     <div><div><h3>Nothing goes live unread</h3><p>A person reads each report first. Homeowners can dispute one for free.</p></div><div class="gate" aria-hidden="true"><div>Report sent <span class="pill">Being checked</span></div><div>Report read <span class="pill approved">Live</span></div></div></div>
   </div>
 </section>
-<section class="light band"><div class="wrap two-col">
-  <h2>Most homeowners are great. Say so.</h2>
-  <div><p>They save up for months, trust you with their home and pay the day you finish. A good report tells the next contractor they're in good hands.</p><p>And when a job goes wrong, the next crew deserves to know that too.</p><div class="actions"><a class="btn" href="report.html">File a report</a><a class="btn quiet" href="story.html">Read our story</a></div></div>
-</div></section>
+<section class="wrap good"><p class="quote">Most homeowners are great. They trust you with their home and pay the day you finish. Say so, and the next contractor walks in relaxed.</p><div class="actions"><a class="btn" href="report.html">File a report</a><a class="btn quiet" href="story.html">Read our story</a></div></section>
 <section class="wrap band join" id="join">
   <div><h2>Get in early.</h2><p class="lead">Flaggedoor is brand new. The contractors who join now decide what it becomes. It's free, and there's no credit card.</p></div>
   <form id="join-form"><label for="j-name">Name</label><input id="j-name" autocomplete="name" maxlength="100" required><label for="j-email">Email</label><input id="j-email" type="email" autocomplete="email" maxlength="200" required><label for="j-trade">Trade</label><select id="j-trade" required><option value="">Choose one</option><option>Plumbing</option><option>Electrical</option><option>HVAC</option><option>Roofing</option><option>Painting</option><option>Landscaping</option><option>General contracting</option><option>Flooring</option><option>Masonry</option><option>Power washing</option><option>Other</option></select><button>Join free</button><p class="hint">By joining you agree to our <a href="terms.html">terms</a> and <a href="privacy.html">privacy page</a>.</p><div id="message" role="status"></div></form>
@@ -54,6 +61,31 @@
 const porch = $("porch");
 setTimeout(() => porch.classList.add("open"), 700);
 $("door").onclick = () => porch.classList.toggle("open");
+document.querySelectorAll(".stoop").forEach(d => d.onclick = () => {
+  const was = d.getAttribute("aria-pressed") === "true";
+  document.querySelectorAll(".stoop").forEach(o => o.setAttribute("aria-pressed", "false"));
+  if (was) return;
+  d.setAttribute("aria-pressed", "true");
+  const box = $("learned"); box.replaceChildren(stars(Number(d.dataset.s)), el("strong", d.dataset.t), el("span", d.dataset.x));
+  box.classList.remove("fresh"); void box.offsetWidth; box.classList.add("fresh");
+});
+// On a computer, scrolling walks you through the door.
+const roomy = matchMedia("(min-width: 861px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)");
+let queued = false;
+function walk() {
+  queued = false;
+  const w = $("walk");
+  if (!roomy.matches) { porch.style.transform = $("pitch").style.cssText = $("glow").style.opacity = ""; return; }
+  const p = Math.min(1, Math.max(0, scrollY / (w.offsetHeight - innerHeight)));
+  if (p > .02) porch.classList.add("open");
+  const z = p * p * (3 - 2 * p);
+  porch.style.transform = "translateX(" + (-22 * z) + "vw) scale(" + (1 + 7 * z * z) + ")";
+  porch.classList.toggle("walking", p > .12);
+  $("pitch").style.opacity = 1 - Math.min(1, p * 3.2); $("pitch").style.transform = "translateX(" + (-90 * z) + "px)"; $("pitch").style.visibility = p > .34 ? "hidden" : "";
+  $("glow").style.opacity = Math.max(0, (p - .4) / .2);
+}
+const ask = () => { if (!queued) { queued = true; requestAnimationFrame(walk); } };
+addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); roomy.onchange = ask; ask();
 $("home-search").onfocus = () => porch.classList.add("open");
 const seen = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { e.target.classList.add("play"); seen.unobserve(e.target); } }), { threshold: .5 });
 document.querySelectorAll("[data-play]").forEach(n => seen.observe(n));

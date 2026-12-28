@@ -10,8 +10,10 @@
 <meta property="og:description" content="Look up a street address, city or ZIP before you bid.">
 <meta property="og:image" content="https://www.flaggedoor.com/share.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="flaggedoor.css">
+<link rel="icon" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/flaggedoor.css">
 </head>
 <body>
 <header class="bar"><nav aria-label="Main"><a class="logo" href="/">Flagged<span>oor</span></a><div class="links" id="links"><a href="search.html" aria-current="page">Search</a><a href="report.html">File a report</a><a href="trusted.html">Trusted</a><a href="story.html">Our story</a></div><a class="btn small" id="me" href="account.html">Log in</a><button id="menu" aria-expanded="false" aria-controls="links">Menu</button></nav></header>
@@ -19,6 +21,7 @@
 <h1>Search an address</h1>
 <form class="search" id="form" style="margin-top:34px"><input id="q" type="search" aria-label="Address, city or ZIP" placeholder="Address, city or ZIP" maxlength="120" required><button>Search</button></form>
 <div id="message" role="status"></div>
+<div id="summary" class="summary" hidden></div>
 <div id="results"></div>
 <div class="actions"><a class="btn quiet" href="report.html">File a report</a><a class="btn quiet" href="account.html#alerts">Get alerts for an address</a></div>
 </main>
@@ -26,14 +29,23 @@
 <script src="config.js"></script>
 <script>
 const q = $("q"), results = $("results"); let latest = 0;
+function summarize(rows) {
+  const key = r => (r.address + r.zip).toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (rows.length < 2 || rows.some(r => key(r) !== key(rows[0]))) return;
+  const avg = rows.reduce((t, r) => t + r.rating, 0) / rows.length, paid = rows.filter(r => r.paid === "On time").length, box = $("summary");
+  const dial = el("div", avg.toFixed(1), "dial"); dial.style.setProperty("--p", avg / 5); dial.setAttribute("aria-label", avg.toFixed(1) + " out of 5");
+  const t = el("div"); t.append(el("h2", rows[0].address), el("p", paid + " of " + rows.length + " contractors say they were paid on time.", "muted"));
+  box.replaceChildren(dial, t); box.hidden = false;
+}
 async function search(text) {
   const words = text.toLowerCase().replace(/[^a-z0-9\s-]/g, " ").split(/\s+/).filter(Boolean).slice(0, 10);
-  results.replaceChildren();
+  results.replaceChildren(); $("summary").hidden = true;
   if (!words.length) return say("Type an address, city or ZIP.");
-  const mine = ++latest; say("Searching...");
+  const mine = ++latest; say("Searching..."); results.append(el("div", "", "card ghost"), el("div", "", "card ghost"));
   try {
     const rows = await json("reviews?select=id,created_at,address,city,state,zip,trade,rating,paid,comments,badge&" + words.map(w => "search_text=ilike." + encodeURIComponent("*" + w + "*")).join("&") + "&order=created_at.desc&limit=50");
     if (mine !== latest) return;
+    results.replaceChildren(); summarize(rows);
     say(rows.length ? rows.length + (rows.length === 1 ? " report" : " reports") : "No reports here yet. If you've worked at this address, you can file the first one.");
     for (const r of rows) {
       const c = el("article", "", "card"), flag = el("a", "Something wrong with this report?", "dispute");
@@ -42,7 +54,7 @@ async function search(text) {
       if (r.badge) c.append(el("div", r.badge === "trusted" ? "★ Trusted contractor" : "✓ Verified contractor", "badge"));
       c.append(el("p", r.comments), flag); results.append(c);
     }
-  } catch (e) { if (mine === latest) say("Search isn't working right now. Please try again in a minute."); }
+  } catch (e) { if (mine === latest) results.replaceChildren(), say("Search isn't working right now. Please try again in a minute."); }
 }
 $("form").onsubmit = e => { e.preventDefault(); history.replaceState(null, "", "?q=" + encodeURIComponent(q.value)); search(q.value); };
 const first = new URLSearchParams(location.search).get("q");

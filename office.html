@@ -12,8 +12,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="flaggedoor.css">
+<link rel="icon" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/flaggedoor.css">
 </head>
 <body>
 <header class="bar"><nav aria-label="Main"><a class="logo" href="/">Flagged<span>oor</span></a><div class="links" id="links"><a href="search.html">Search</a><a href="report.html">File a report</a><a href="trusted.html">Trusted</a><a href="story.html">Our story</a></div><a class="btn small" id="me" href="account.html">Log in</a><button id="menu" aria-expanded="false" aria-controls="links">Menu</button></nav></header>
@@ -44,6 +46,8 @@ const decide = (kind, item, decision) => async () => { await rpc("admin_decide",
 function reportView(r, cls, showWho) {
   const c = el("div", "", cls), top = el("div", "", "line"), a = el("div", "", "actions");
   top.append(el("h3", r.address + ", " + r.city + ", " + r.state + " " + r.zip), el("span", words[r.status], "pill " + r.status));
+  const why = personal(r.comments);
+  if (why && r.status !== "rejected") c.append(el("div", "Check this one: it may include " + why + ".", "warn"));
   c.append(top, stars(r.rating), el("div", r.trade + ", filed " + day(r.created_at) + ". Payment: " + r.paid.toLowerCase() + ".", "muted"), el("p", r.comments));
   if (showWho) c.append(el("div", "From " + r.reviewer_email + (r.badge ? ", " + r.badge : "") + (r.user_id ? "" : ", not logged in"), "hint"));
   if (r.status !== "approved") a.append(btn("Approve", "small", decide("report", r.id, "approved")));
