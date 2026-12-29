@@ -79,6 +79,16 @@ function personal(t) {
 
 // Address suggestions from Maryland's public address lookup. If it's down, people just type as normal.
 const LOOKUP = "https://mdgeodata.md.gov/imap/rest/services/GeocodeServices/MD_MultiroleLocator/GeocodeServer/suggest?f=json&maxSuggestions=15&text=";
+// Asks the state directly. If a phone or ad blocker stops that, asks again through our own site.
+async function lookUp(q, signal) {
+  for (const base of [LOOKUP, "/lookup?f=json&maxSuggestions=15&text="]) {
+    try {
+      const res = await fetch(base + encodeURIComponent(q), { signal });
+      if (res.ok) return (await res.json()).suggestions || [];
+    } catch (e) { if (e.name === "AbortError") throw e; }
+  }
+  throw new Error("lookup");
+}
 function parseAddress(text) {
   const p = text.replace(/\s*\([^)]*\)/g, "").split(",").map(s => s.trim()), zip = p.pop(), state = p.pop();
   if (p.length < 2 || !/^\d{5}$/.test(zip) || !/^(MD|Maryland)$/i.test(state) || !/^\d/.test(p[0])) return null;
@@ -93,20 +103,23 @@ function suggest(input, onPick) {
   let rows = [], at = -1, timer, ctl;
   const close = () => { list.hidden = true; at = -1; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); };
   const mark = i => { at = i; [...list.children].forEach((n, k) => n.setAttribute("aria-selected", k === i)); i >= 0 ? input.setAttribute("aria-activedescendant", list.children[i].id) : input.removeAttribute("aria-activedescendant"); };
+  const note = t => { rows = []; const li = el("li", t, "note"); li.setAttribute("role", "option"); li.setAttribute("aria-disabled", "true"); li.onpointerdown = e => e.preventDefault(); list.replaceChildren(li); list.classList.remove("up"); list.hidden = false; at = -1; input.setAttribute("aria-expanded", "true"); };
+  const quiet = !!input.closest(".search"); // search boxes also take a city or ZIP, so they stay silent
   const pick = i => { const r = rows[i]; clearTimeout(timer); if (ctl) ctl.abort(); close(); onPick(r); };
   input.addEventListener("input", e => {
     if (!e.isTrusted && !e.inputType) return;
     clearTimeout(timer); if (ctl) ctl.abort();
     const q = input.value.trim();
-    if (!/^\d+\s+\S{2,}/.test(q)) return close();
+    if (!quiet && /^[a-z]{3,}/i.test(q)) return note("Start with the house number, like 100 Main St.");
+    if (!/^\d+[a-z]?\s+\S/i.test(q)) return close();
     timer = setTimeout(async () => {
       ctl = new AbortController(); const mine = ctl;
       try {
-        const found = (await (await fetch(LOOKUP + encodeURIComponent(q), { signal: mine.signal })).json()).suggestions || [];
+        const found = await lookUp(q, mine.signal);
         if (mine.signal.aborted || document.activeElement !== input) return;
         const seen = new Set();
         rows = found.map(s => parseAddress(s.text)).filter(r => r && !seen.has(r.address + r.zip) && seen.add(r.address + r.zip)).slice(0, 5);
-        if (!rows.length) return close();
+        if (!rows.length) return quiet || q.length < 7 ? close() : note("Not in the Maryland list. Type the full address, city and ZIP.");
         list.replaceChildren(...rows.map((r, i) => {
           const li = el("li"); li.id = list.id + i; li.setAttribute("role", "option");
           li.append(el("strong", r.address), el("span", r.city + ", " + r.state + " " + r.zip));
@@ -115,11 +128,11 @@ function suggest(input, onPick) {
         const box = input.getBoundingClientRect(), need = rows.length * 62 + 20;
         list.classList.toggle("up", box.bottom + need > innerHeight && box.top - 60 > need);
         list.hidden = false; at = -1; input.setAttribute("aria-expanded", "true");
-      } catch (e) { if (e.name !== "AbortError") close(); }
+      } catch (e) { if (e.name !== "AbortError") quiet ? close() : note("Suggestions aren't loading right now. Type the full address instead."); }
     }, 130);
   });
   input.addEventListener("keydown", e => {
-    if (list.hidden) return;
+    if (list.hidden || (!rows.length && e.key !== "Escape")) return;
     if (e.key === "ArrowDown") { e.preventDefault(); mark((at + 1) % rows.length); }
     else if (e.key === "ArrowUp") { e.preventDefault(); mark((at - 1 + rows.length) % rows.length); }
     else if (e.key === "Enter" && at >= 0) { e.preventDefault(); pick(at); }
