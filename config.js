@@ -109,7 +109,11 @@ async function lookUp(q, signal) {
   if (md.status === "rejected" && (us.status === "rejected" || !us.value.length)) throw new Error("lookup");
   const a = md.value || [], b = us.value || [], away = b.some(r => r.state !== "MD");
   const key = r => r.zip + r.address.toLowerCase().replace(/[^a-z0-9]/g, ""), seen = new Set();
-  return (away ? b : a.concat(b)).filter(r => !seen.has(key(r)) && seen.add(key(r))).slice(0, 5);
+  // Keep a Maryland match only if it fits every word typed, and list exact fits first.
+  const words = q.toLowerCase().split(/[\s,]+/).filter(w => w && !/^(st|street|rd|road|ave|avenue|dr|drive|ln|lane|ct|court|blvd|boulevard)\.?$/.test(w));
+  const fits = r => { const has = fullAddress(r).toLowerCase().split(/[\s,]+/); return words.every(w => has.some(h => h.startsWith(w))); };
+  const all = away ? a.filter(fits).concat(b.filter(fits), b.filter(r => !fits(r))) : a.concat(b);
+  return all.filter(r => !seen.has(key(r)) && seen.add(key(r))).slice(0, 5);
 }
 function parseAddress(text) {
   const p = text.replace(/\s*\([^)]*\)/g, "").split(",").map(s => s.trim()), zip = p.pop(), state = p.pop();
