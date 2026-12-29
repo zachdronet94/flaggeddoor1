@@ -38,6 +38,49 @@ function summarize(rows) {
   const t = el("div"); t.append(el("h2", rows[0].address), el("p", paid + " of " + rows.length + " contractors say they were paid on time.", "muted"));
   box.replaceChildren(dial, t); box.hidden = false;
 }
+const FIELDS = "id,created_at,address,city,state,zip,trade,rating,paid,comments,badge";
+// Nearby reports. The Census Bureau's public map says where every ZIP and town is.
+const MILES = 20, MAP = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/", ZIPS = "PUMA_TAD_TAZ_UGA_ZCTA/MapServer/1", TOWNS = "Places_CouSub_ConCity_SubMCD/MapServer/";
+const STATES = "AL01Alabama AK02Alaska AZ04Arizona AR05Arkansas CA06California CO08Colorado CT09Connecticut DE10Delaware DC11District_of_Columbia FL12Florida GA13Georgia HI15Hawaii ID16Idaho IL17Illinois IN18Indiana IA19Iowa KS20Kansas KY21Kentucky LA22Louisiana ME23Maine MD24Maryland MA25Massachusetts MI26Michigan MN27Minnesota MS28Mississippi MO29Missouri MT30Montana NE31Nebraska NV32Nevada NH33New_Hampshire NJ34New_Jersey NM35New_Mexico NY36New_York NC37North_Carolina ND38North_Dakota OH39Ohio OK40Oklahoma OR41Oregon PA42Pennsylvania RI44Rhode_Island SC45South_Carolina SD46South_Dakota TN47Tennessee TX48Texas UT49Utah VT50Vermont VA51Virginia WA53Washington WV54West_Virginia WI55Wisconsin WY56Wyoming".split(" ").map(s => ({ code: s.slice(0, 2), id: s.slice(2, 4), name: s.slice(4).replace(/_/g, " ") }));
+async function map(layer, params) {
+  const res = await fetch(MAP + layer + "/query?" + new URLSearchParams({ f: "json", returnGeometry: "false", ...params }), { signal: AbortSignal.timeout(8000) }), j = await res.json();
+  if (!j.features) throw new Error("map");
+  return j.features.map(f => ({ ...f.attributes, lat: +f.attributes.INTPTLAT, lon: +f.attributes.INTPTLON }));
+}
+const zipSpot = async zip => (await map(ZIPS, { where: "ZCTA5='" + zip + "'", outFields: "ZCTA5,INTPTLAT,INTPTLON" }))[0];
+function miles(a, b) {
+  const r = Math.PI / 180, h = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2;
+  return 7918 * Math.asin(Math.sqrt(h));
+}
+// Works out where the search is: a ZIP, a town, or a full address. Gives back { spot, name } or { choices } when a town is in several states.
+async function locate(text, exact) {
+  const t = text.trim(), zip = (t.match(/^(\d{5})(?:-\d{4})?$/) || t.match(/\s(\d{5})(?:-\d{4})?$/) || [])[1];
+  if (zip) return { spot: await zipSpot(zip), name: /^\d+[a-z]?\s/i.test(t) ? "that address" : zip };
+  if (/\d/.test(t)) {
+    const r = exact[0] || (await lookUp(t))[0];
+    return r ? { spot: await zipSpot(r.zip), name: exact[0] ? r.zip : "that address" } : {};
+  }
+  let town = t.replace(/,/g, " ").replace(/\s+/g, " "), state = null;
+  for (const s of STATES) {
+    const m = town.match(new RegExp("^(.+) (?:" + s.name + "|" + s.code + ")$", "i"));
+    if (m && (!state || m[1].length < town.length)) { state = s; town = m[1]; break; }
+  }
+  if (!/^[a-z .'-]{2,}$/i.test(town)) return {};
+  const where = "UPPER(BASENAME)='" + town.toUpperCase().replace(/'/g, "''") + "'" + (state ? " AND STATE='" + state.id + "'" : "");
+  const hits = (await Promise.all([4, 5].map(l => map(TOWNS + l, { where, outFields: "BASENAME,STATE,INTPTLAT,INTPTLON" })))).flat(), found = [];
+  for (const h of hits) { const s = STATES.find(x => x.id === h.STATE); if (s && !found.some(f => f.state === s)) found.push({ spot: h, name: h.BASENAME + ", " + s.code, state: s }); }
+  if (found.length < 2) return found[0] || {};
+  const known = exact.find(r => r.city.trim().toLowerCase() === town.toLowerCase());
+  return found.find(f => known && f.state.code === known.state) || { choices: found.map(f => f.name).sort() };
+}
+async function nearby(spot, skip) {
+  const zips = await map(ZIPS, { geometry: spot.lon + "," + spot.lat, geometryType: "esriGeometryPoint", inSR: "4326", spatialRel: "esriSpatialRelIntersects", distance: MILES, units: "esriSRUnit_StatuteMile", outFields: "ZCTA5,INTPTLAT,INTPTLON" });
+  const away = {}; for (const z of zips) { const d = miles(spot, z); if (d <= MILES) away[z.ZCTA5] = d; }
+  if (!Object.keys(away).length) return [];
+  const rows = await json("reviews?select=" + FIELDS + "&zip=in.(" + Object.keys(away).join(",") + ")&order=created_at.desc&limit=100");
+  return rows.filter(r => !skip.has(r.id)).map(r => ({ ...r, away: away[r.zip] })).sort((a, b) => a.away - b.away);
+}
+const count = (n, more) => n + (more ? " more" : "") + (n === 1 ? " report" : " reports");
 async function search(text) {
   // "Main Street" and "Main St" should find the same place, so the ending is ignored.
   const all = text.toLowerCase().replace(/[^a-z0-9\s-]/g, " ").split(/\s+/).filter(Boolean).slice(0, 12), endings = /^(st|street|rd|road|ave|avenue|dr|drive|ln|lane|ct|court|blvd|boulevard|cir|circle|pl|place|ter|terrace|way|maryland)$/;
@@ -46,17 +89,34 @@ async function search(text) {
   if (!words.length) return say("Type an address, city or ZIP.");
   const mine = ++latest; say("Searching..."); results.append(el("div", "", "card ghost"), el("div", "", "card ghost"));
   try {
-    const rows = await json("reviews?select=id,created_at,address,city,state,zip,trade,rating,paid,comments,badge&" + words.map(w => "search_text=ilike." + encodeURIComponent("*" + w + "*")).join("&") + "&order=created_at.desc&limit=50");
+    const rows = await json("reviews?select=" + FIELDS + "&" + words.map(w => "search_text=ilike." + encodeURIComponent("*" + w + "*")).join("&") + "&order=created_at.desc&limit=50");
     if (mine !== latest) return;
     results.replaceChildren(); summarize(rows);
-    say(rows.length ? rows.length + (rows.length === 1 ? " report" : " reports") : "No reports here yet. If you've worked at this address, you can file the first one.");
-    for (const r of rows) {
+    say(rows.length ? count(rows.length) + ". Checking nearby..." : "Checking nearby...");
+    const show = r => {
       const c = el("article", "", "card"), flag = el("a", "Something wrong with this report?", "dispute");
       flag.href = "mailto:flaggeddoor@gmail.com?subject=" + encodeURIComponent("Problem with report " + r.id);
       c.append(el("h3", r.address + ", " + r.city + ", " + r.state + " " + r.zip), stars(r.rating), el("div", r.trade + ", " + new Date(r.created_at).toLocaleDateString(undefined, { month: "long", year: "numeric" }) + ". Payment: " + r.paid.toLowerCase() + ".", "muted"));
       if (r.badge) c.append(el("div", r.badge === "trusted" ? "★ Trusted contractor" : "✓ Verified contractor", "badge"));
       c.append(el("p", r.comments), flag); results.append(c);
+      if (r.away !== undefined) c.querySelector("h3").after(el("div", r.away < 1 ? "Same area" : "About " + Math.round(r.away) + (Math.round(r.away) === 1 ? " mile away" : " miles away"), "muted"));
+    };
+    rows.forEach(show);
+    let near = [], place = {}, failed = false;
+    try { place = await locate(text, rows); if (mine === latest && place.spot) near = await nearby(place.spot, new Set(rows.map(r => r.id))); } catch (e) { failed = true; }
+    if (mine !== latest) return;
+    if (place.choices) {
+      say((rows.length ? count(rows.length) + ". " : "") + "There's more than one town with that name. Which one?");
+      const pick = el("div", "", "actions"); pick.style.margin = "0 0 24px";
+      place.choices.forEach(n => { const b = el("button", n, "btn quiet"); b.type = "button"; b.onclick = () => { q.value = n; $("form").requestSubmit(); }; pick.append(b); });
+      return results.prepend(pick);
     }
+    if (near.length) { if (rows.length) { const h = el("h2", "Nearby"); h.style.cssText = "font-size:26px;margin:40px 0 16px"; results.append(h); } near.forEach(show); }
+    const name = place.name || "that search";
+    say(failed ? (rows.length ? count(rows.length) + ". " : "No exact matches. ") + "Nearby reports aren't loading right now."
+      : rows.length ? count(rows.length) + (near.length ? ", plus " + near.length + " more within " + MILES + " miles." : place.spot ? ". Nothing else within " + MILES + " miles yet." : ".")
+      : near.length ? "Nothing at " + name + " yet, but there " + (near.length === 1 ? "is " : "are ") + count(near.length) + " within " + MILES + " miles. Closest first."
+      : place.spot ? "No reports within " + MILES + " miles of " + name + " yet. File the first one." : place.name ? "No reports at " + place.name + " yet, and we can't tell what's near it. Try a nearby ZIP or town." : "No reports found. Check the spelling, or try a ZIP.");
   } catch (e) { if (mine === latest) results.replaceChildren(), say("Search isn't working right now. Please try again in a minute."); }
 }
 $("form").onsubmit = e => { e.preventDefault(); history.replaceState(null, "", "?q=" + encodeURIComponent(q.value)); search(q.value); };
