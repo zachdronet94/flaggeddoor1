@@ -148,6 +148,7 @@ $("login-form").onsubmit = e => submit(e, async () => {
   if (!res.ok) throw { friendly: res.status === 429 ? "Too many tries. Wait a minute, then ask for a new link." : "We couldn't send the link. Check your email address and try again." };
   say("Check your email and click the link to log in. Look in spam if you don't see it.");
 });
+suggest($("w-address"), r => { $("w-address").value = r.address; $("w-zip").value = r.zip; $("w-zip").focus(); });
 $("watch-form").onsubmit = e => submit(e, async () => {
   try { await api("watches", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ address: $("w-address").value.trim(), zip: $("w-zip").value.trim() }) }); }
   catch (err) { throw err.status === 409 ? { friendly: "You already saved that address." } : err; }

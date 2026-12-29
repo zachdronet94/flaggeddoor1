@@ -59,6 +59,7 @@
 <script src="config.js"></script>
 <script>
 const porch = $("porch");
+suggest($("home-search"), r => { $("home-search").value = fullAddress(r); $("home-search").form.requestSubmit(); });
 setTimeout(() => porch.classList.add("open"), 700);
 $("door").onclick = () => porch.classList.toggle("open");
 document.querySelectorAll(".stoop").forEach(d => d.onclick = () => {

@@ -22,7 +22,8 @@
 <p class="lead">Good client or bad, the next contractor wants to know. We read every report before it goes live.</p>
 <p class="hint" id="tip"><a href="account.html">Log in first</a> if you want to track this report and show your badge.</p>
 <form id="form">
-<label for="address">Street address</label><input id="address" name="address" minlength="5" maxlength="120" required>
+<div class="field"><label for="address">Street address</label><input id="address" name="address" minlength="5" maxlength="120" placeholder="Start typing, like 100 Main St" required></div>
+<div class="hint">Suggestions cover Maryland. In another state, type the address in yourself.</div>
 <div class="row"><div><label for="city">City</label><input id="city" name="city" minlength="2" maxlength="60" required></div><div><label for="state">State</label><input id="state" name="state" pattern="[A-Za-z]{2}" maxlength="2" placeholder="MD" title="Two letters, like MD" required></div><div><label for="zip">ZIP</label><input id="zip" name="zip" pattern="[0-9]{5}" maxlength="5" inputmode="numeric" title="Five digits" required></div></div>
 <label for="trade">Your trade</label><select id="trade" name="trade" required><option value="">Choose one</option><option>Plumbing</option><option>Electrical</option><option>HVAC</option><option>Roofing</option><option>Painting</option><option>Landscaping</option><option>General contracting</option><option>Flooring</option><option>Masonry</option><option>Power washing</option><option>Other</option></select>
 <div class="label">Would you work for them again?</div><fieldset class="choices" aria-label="Overall rating"><label><input type="radio" name="rating" value="5" required><span>Any time</span></label><label><input type="radio" name="rating" value="4" required><span>Yes</span></label><label><input type="radio" name="rating" value="3" required><span>Maybe</span></label><label><input type="radio" name="rating" value="2" required><span>Probably not</span></label><label><input type="radio" name="rating" value="1" required><span>Never</span></label></fieldset>
@@ -41,6 +42,10 @@
 <script>
 if (session) { $("tip").hidden = true; me().then(u => { if (u) $("reviewer_email").value = u.email; }).catch(() => {}); }
 const form = $("form"), KEY = "fd-draft";
+suggest($("address"), r => {
+  for (const k of ["address", "city", "state", "zip"]) $(k).value = r[k];
+  form.oninput(); $("trade").focus();
+});
 try { const d = JSON.parse(localStorage.getItem(KEY) || "{}"); for (const k in d) if (form.elements[k]) form.elements[k].value = d[k]; } catch (e) {}
 form.oninput = () => { try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(new FormData(form)))); } catch (e) {} };
 form.onsubmit = e => submit(e, async () => {

@@ -76,3 +76,55 @@ function personal(t) {
   if (/\b(?:[Mm]rs?|[Mm]s|[Mm]iss|[Dd]r)\.?\s+[A-Z][a-z]+/.test(t) || /\b(?:named|called|name is|name was|name's)\s+[A-Z][a-z]+/.test(t) || /\b(?:[Hh]omeowner|[Oo]wner|[Cc]lient|[Cc]ustomer|[Hh]usband|[Ww]ife|[Tt]enant|[Ll]andlord),?\s+[A-Z][a-z]+\b/.test(t)) return "someone's name";
   return "";
 }
+
+// Address suggestions from Maryland's public address lookup. If it's down, people just type as normal.
+const LOOKUP = "https://mdgeodata.md.gov/imap/rest/services/GeocodeServices/MD_MultiroleLocator/GeocodeServer/suggest?f=json&maxSuggestions=15&text=";
+function parseAddress(text) {
+  const p = text.replace(/\s*\([^)]*\)/g, "").split(",").map(s => s.trim()), zip = p.pop(), state = p.pop();
+  if (p.length < 2 || !/^\d{5}$/.test(zip) || !/^(MD|Maryland)$/i.test(state) || !/^\d/.test(p[0])) return null;
+  return { address: p[0], city: p[p.length - 1], state: "MD", zip };
+}
+function suggest(input, onPick) {
+  const list = el("ul", "", "suggest"); list.id = input.id + "-list"; list.hidden = true;
+  list.setAttribute("role", "listbox"); list.setAttribute("aria-label", "Matching addresses");
+  for (const [k, v] of Object.entries({ autocomplete: "off", role: "combobox", "aria-autocomplete": "list", "aria-expanded": "false", "aria-controls": list.id })) input.setAttribute(k, v);
+  const spot = input.closest(".search") || input.parentElement; spot.classList.add("has-suggest");
+  if (spot === input.parentElement && !input.closest(".search")) input.after(list); else spot.append(list);
+  let rows = [], at = -1, timer, ctl;
+  const close = () => { list.hidden = true; at = -1; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); };
+  const mark = i => { at = i; [...list.children].forEach((n, k) => n.setAttribute("aria-selected", k === i)); i >= 0 ? input.setAttribute("aria-activedescendant", list.children[i].id) : input.removeAttribute("aria-activedescendant"); };
+  const pick = i => { const r = rows[i]; clearTimeout(timer); if (ctl) ctl.abort(); close(); onPick(r); };
+  input.addEventListener("input", e => {
+    if (!e.isTrusted && !e.inputType) return;
+    clearTimeout(timer); if (ctl) ctl.abort();
+    const q = input.value.trim();
+    if (!/^\d+\s+\S{2,}/.test(q)) return close();
+    timer = setTimeout(async () => {
+      ctl = new AbortController(); const mine = ctl;
+      try {
+        const found = (await (await fetch(LOOKUP + encodeURIComponent(q), { signal: mine.signal })).json()).suggestions || [];
+        if (mine.signal.aborted || document.activeElement !== input) return;
+        const seen = new Set();
+        rows = found.map(s => parseAddress(s.text)).filter(r => r && !seen.has(r.address + r.zip) && seen.add(r.address + r.zip)).slice(0, 5);
+        if (!rows.length) return close();
+        list.replaceChildren(...rows.map((r, i) => {
+          const li = el("li"); li.id = list.id + i; li.setAttribute("role", "option");
+          li.append(el("strong", r.address), el("span", r.city + ", " + r.state + " " + r.zip));
+          li.onpointerdown = e => e.preventDefault(); li.onclick = () => pick(i); return li;
+        }));
+        const box = input.getBoundingClientRect(), need = rows.length * 62 + 20;
+        list.classList.toggle("up", box.bottom + need > innerHeight && box.top - 60 > need);
+        list.hidden = false; at = -1; input.setAttribute("aria-expanded", "true");
+      } catch (e) { if (e.name !== "AbortError") close(); }
+    }, 130);
+  });
+  input.addEventListener("keydown", e => {
+    if (list.hidden) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); mark((at + 1) % rows.length); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); mark((at - 1 + rows.length) % rows.length); }
+    else if (e.key === "Enter" && at >= 0) { e.preventDefault(); pick(at); }
+    else if (e.key === "Escape") { e.preventDefault(); close(); }
+  });
+  input.addEventListener("blur", close);
+}
+const fullAddress = r => r.address + ", " + r.city + ", " + r.state + " " + r.zip;
