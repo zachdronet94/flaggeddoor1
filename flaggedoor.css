@@ -96,3 +96,4 @@ footer { border-top:1px solid rgb(255 255 255/.08); } footer div { max-width:116
 .suggest .note,.suggest .note:hover { cursor:default; background:none; color:var(--soft); font-size:15px; }
 @media (min-width:561px) { .row.addr { grid-template-columns:1fr 2fr 1fr; } }
 .logo i { font-style:normal; color:transparent; background:linear-gradient(90deg,var(--ink) 50%,var(--red2) 50%); -webkit-background-clip:text; background-clip:text; }
+.hero { overflow-x:clip; }
