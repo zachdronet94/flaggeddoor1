@@ -1,5 +1,6 @@
 {
   "rewrites": [
-    { "source": "/lookup", "destination": "https://mdgeodata.md.gov/imap/rest/services/GeocodeServices/MD_MultiroleLocator/GeocodeServer/suggest" }
+    { "source": "/lookup", "destination": "https://mdgeodata.md.gov/imap/rest/services/GeocodeServices/MD_MultiroleLocator/GeocodeServer/suggest" },
+    { "source": "/usa", "destination": "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress" }
   ]
 }

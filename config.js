@@ -77,17 +77,39 @@ function personal(t) {
   return "";
 }
 
-// Address suggestions from Maryland's public address lookup. If it's down, people just type as normal.
-const LOOKUP = "https://mdgeodata.md.gov/imap/rest/services/GeocodeServices/MD_MultiroleLocator/GeocodeServer/suggest?f=json&maxSuggestions=15&text=";
-// Asks the state directly. If a phone or ad blocker stops that, asks again through our own site.
-async function lookUp(q, signal) {
-  for (const base of [LOOKUP, "/lookup?f=json&maxSuggestions=15&text="]) {
+// Address suggestions. The US Census Bureau's public lookup covers every state once there's a street and a city or ZIP.
+// Maryland's own public lookup also suggests from the street alone. If both are down, people just type as normal.
+const MARYLAND = "https://mdgeodata.md.gov/imap/rest/services/GeocodeServices/MD_MultiroleLocator/GeocodeServer/suggest";
+async function askMaryland(q, signal) {
+  for (const base of [MARYLAND, "/lookup"]) { // the second goes through our own site, in case a phone or ad blocker stops the first
     try {
-      const res = await fetch(base + encodeURIComponent(q), { signal });
-      if (res.ok) return (await res.json()).suggestions || [];
+      const res = await fetch(base + "?f=json&maxSuggestions=15&text=" + encodeURIComponent(q), { signal });
+      if (res.ok) return ((await res.json()).suggestions || []).map(s => parseAddress(s.text)).filter(Boolean);
     } catch (e) { if (e.name === "AbortError") throw e; }
   }
   throw new Error("lookup");
+}
+const tidy = s => s.toLowerCase().replace(/(^|[\s-])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(Ne|Nw|Se|Sw|Us)\b/g, m => m.toUpperCase());
+async function askCensus(q, signal) {
+  const res = await fetch("/usa?benchmark=Public_AR_Current&format=json&address=" + encodeURIComponent(q), { signal });
+  if (!res.ok) throw new Error("lookup");
+  const typed = q.match(/^\d+[a-z]?\s+(north|south|east|west|[ns]?[ew]|[ns])\b\.?\s+\S/i), short = { north: "N", south: "S", east: "E", west: "W" };
+  return ((await res.json()).result.addressMatches || []).map(m => {
+    const p = m.matchedAddress.split(",").map(s => s.trim());
+    if (p.length !== 4 || !/^\d/.test(p[0])) return null;
+    let address = tidy(p[0]);
+    // The Census drops some directions. East and West are different houses, so put back what was typed.
+    if (typed && !/\b(N|S|E|W|NE|NW|SE|SW)\b/.test(address)) address = address.replace(/^(\S+)\s/, "$1 " + (short[typed[1].toLowerCase()] || typed[1].toUpperCase()) + " ");
+    return { address, city: tidy(p[1]), state: p[2], zip: p[3] };
+  }).filter(Boolean);
+}
+async function lookUp(q, signal) {
+  const [md, us] = await Promise.allSettled([askMaryland(q, signal), /^\S+\s+\S+\s+\S/.test(q) ? askCensus(q, signal) : Promise.resolve([])]);
+  if (signal && signal.aborted) return [];
+  if (md.status === "rejected" && (us.status === "rejected" || !us.value.length)) throw new Error("lookup");
+  const a = md.value || [], b = us.value || [], away = b.some(r => r.state !== "MD");
+  const key = r => r.zip + r.address.toLowerCase().replace(/[^a-z0-9]/g, ""), seen = new Set();
+  return (away ? b : a.concat(b)).filter(r => !seen.has(key(r)) && seen.add(key(r))).slice(0, 5);
 }
 function parseAddress(text) {
   const p = text.replace(/\s*\([^)]*\)/g, "").split(",").map(s => s.trim()), zip = p.pop(), state = p.pop();
@@ -117,9 +139,8 @@ function suggest(input, onPick) {
       try {
         const found = await lookUp(q, mine.signal);
         if (mine.signal.aborted || document.activeElement !== input) return;
-        const seen = new Set();
-        rows = found.map(s => parseAddress(s.text)).filter(r => r && !seen.has(r.address + r.zip) && seen.add(r.address + r.zip)).slice(0, 5);
-        if (!rows.length) return quiet || q.length < 7 ? close() : note("Not in the Maryland list. Type the full address, city and ZIP.");
+        rows = found;
+        if (!rows.length) return quiet || q.length < 7 ? close() : note(/\d{5}$/.test(q) ? "We can't find that one. Fill in the boxes below instead." : "Keep going. Add the city and state, or the ZIP.");
         list.replaceChildren(...rows.map((r, i) => {
           const li = el("li"); li.id = list.id + i; li.setAttribute("role", "option");
           li.append(el("strong", r.address), el("span", r.city + ", " + r.state + " " + r.zip));
@@ -129,7 +150,7 @@ function suggest(input, onPick) {
         list.classList.toggle("up", box.bottom + need > innerHeight && box.top - 60 > need);
         list.hidden = false; at = -1; input.setAttribute("aria-expanded", "true");
       } catch (e) { if (e.name !== "AbortError") quiet ? close() : note("Suggestions aren't loading right now. Type the full address instead."); }
-    }, 130);
+    }, 180);
   });
   input.addEventListener("keydown", e => {
     if (list.hidden || (!rows.length && e.key !== "Escape")) return;
