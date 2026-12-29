@@ -25,7 +25,7 @@
     <form class="search" action="search.html"><input name="q" id="home-search" type="search" aria-label="Address, city or ZIP" placeholder="Address, city or ZIP" maxlength="120" required><button>Search</button></form>
     <p class="hint">Free to search. No account needed.</p>
   </div>
-  <div class="porch" id="porch">
+  <div class="porch open" id="porch">
     <div class="frame"><div class="inside"></div><button class="leaf" id="door" aria-label="Open or close the door"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></button></div>
     <div class="step"></div>
     <div class="found"><small>Example report</small><strong>12 Example Street</strong><div class="score" role="img" aria-label="5 out of 5 stars">★★★★★</div>Paid on time. Clear about what they wanted, and had the driveway empty when we got there.</div>
@@ -59,7 +59,6 @@
 <script>
 const porch = $("porch");
 suggest($("home-search"), r => { $("home-search").value = fullAddress(r); $("home-search").form.requestSubmit(); });
-setTimeout(() => porch.classList.add("open"), 700);
 $("door").onclick = () => porch.classList.toggle("open");
 document.querySelectorAll(".stoop").forEach(d => d.onclick = () => {
   const was = d.getAttribute("aria-pressed") === "true";
@@ -69,7 +68,6 @@ document.querySelectorAll(".stoop").forEach(d => d.onclick = () => {
   const box = $("learned"); box.replaceChildren(stars(Number(d.dataset.s)), el("strong", d.dataset.t), el("span", d.dataset.x));
   box.classList.remove("fresh"); void box.offsetWidth; box.classList.add("fresh");
 });
-$("home-search").onfocus = () => porch.classList.add("open");
 const seen = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { e.target.classList.add("play"); seen.unobserve(e.target); } }), { threshold: .5 });
 document.querySelectorAll("[data-play]").forEach(n => seen.observe(n));
 json("reviews?select=address,city,state,zip,trade,rating,comments&order=created_at.desc&limit=3").then(rows => {
