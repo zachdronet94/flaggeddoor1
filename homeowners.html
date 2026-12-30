@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is it your property? | Flaggedoor</title>
+<meta name="description" content="Reply to a report, fix a mistake or tell us you just moved in. Free, with no account.">
+<meta name="theme-color" content="#17181a">
+<meta property="og:title" content="Is it your property? | Flaggedoor">
+<meta property="og:description" content="Reply to a report, fix a mistake or tell us you just moved in. Free, with no account.">
+<meta property="og:image" content="https://www.flaggedoor.com/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/flaggedoor.css?v=b41c7e20">
+</head>
+<body>
+<header class="bar"><nav aria-label="Main"><a class="logo" href="/" aria-label="Flaggedoor home">Flagge<i>d</i><span>oor</span></a><div class="links" id="links"><a href="search.html">Search</a><a href="report.html">File a report</a><a href="trusted.html">Trusted</a><a href="story.html">Our story</a></div><a class="btn small" id="me" href="account.html">Log in</a><button id="menu" aria-expanded="false" aria-controls="links">Menu</button></nav></header>
+<main class="page">
+<div id="write"><h1>Is it your property?</h1>
+<p class="lead">You get a say. Reply to a report, tell us it's wrong, or let us know you just moved in. It's free, and you don't need an account.</p>
+<form id="form" onsubmit="return false">
+<label for="kind">What do you need?</label><select id="kind" required><option value="">Choose one</option><option value="see">See what's been said about my job</option><option value="reply">Reply to a report</option><option value="wrong">Something in a report is wrong</option><option value="private">A report shares something private</option><option value="moved">I'm a new owner or tenant</option><option value="appeal">Look at my case again</option></select>
+<div class="hint" id="kind-hint"></div>
+<div class="field"><label for="address">Street address</label><input id="address" minlength="5" maxlength="120" required></div>
+<div class="row two"><div><label for="relation">You are</label><select id="relation" required><option value="">Choose one</option><option value="own">The owner</option><option value="rent">A tenant</option><option value="past">A past owner or tenant</option><option value="manage">The property manager</option><option value="other">Someone else</option></select></div>
+<div><label for="zip">ZIP</label><input id="zip" pattern="[0-9]{5}" maxlength="5" inputmode="numeric" title="Five digits" required></div></div>
+<div id="moved" hidden><label for="moved_in">When did you move in or take over?</label><input id="moved_in" type="date"></div>
+<label for="message-text">Your message</label><textarea id="message-text" rows="6" minlength="10" maxlength="1500" aria-describedby="m-hint" required></textarea>
+<div class="hint" id="m-hint">Don't include names, phone numbers, ID numbers or bank details.</div>
+<label for="email">Your email</label><input id="email" type="email" autocomplete="email" maxlength="200" aria-describedby="e-hint" required>
+<div class="hint" id="e-hint">Only used to answer you. Contractors never see it.</div>
+<div class="actions"><button>Send</button></div></form></div>
+<div id="message" role="status"></div>
+<div class="done" id="done" hidden><h2>We got it</h2><p class="lead" style="margin:14px auto 0">Your case number is <strong id="code"></strong>. Save it. We also sent it to your email.</p></div>
+<div class="prose">
+<h2>What happens next</h2>
+<ul><li>A person reads it. We aim to reply within two business days, and to finish within 15.</li><li>We may ask the contractor for proof, or ask you something simple to confirm you're connected to the address. We won't ask for ID numbers.</li><li>If a report can't be backed up or breaks our rules, it comes down. We don't take down an honest report just because someone disagrees with it.</li><li>If you just moved in, we hide reports from before your time.</li><li>If we post your reply, checked contractors see it right next to the report.</li></ul>
+<p>We never charge to fix, answer or take down a report, and contractors aren't allowed to either.</p>
+<h2>Check on a case</h2></div>
+<form id="check" onsubmit="return false"><div class="row two"><div><label for="c-email">Email you used</label><input id="c-email" type="email" maxlength="200" required></div><div><label for="c-ref">Case number</label><input id="c-ref" maxlength="12" required></div></div><div class="actions"><button class="quiet">Check</button></div><p id="c-out" role="status" style="margin-top:16px"></p></form>
+</main>
+<footer><div><span>© 2026 Flaggedoor. Built by a contractor, for contractors.</span><a href="share.html">Share</a><a href="homeowners.html">Your property</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:flaggeddoor@gmail.com">Contact</a></div></footer>
+<script src="/config.js?v=b41c7e20"></script>
+<script>
+const HINTS = { see: "Tell us roughly when the job was and what kind of work it was. We'll email you what we can share about your own job.", reply: "Keep it under 600 characters. We read it first, then post it next to the report.", wrong: "Tell us what's wrong and what really happened.", private: "Tell us what to take out. We look at these first.", moved: "We'll hide reports from before you moved in.", appeal: "Include your case number and what you think we missed." };
+$("kind").onchange = () => { const k = $("kind").value; $("kind-hint").textContent = HINTS[k] || ""; $("moved").hidden = k !== "moved"; $("moved_in").required = k === "moved"; $("message-text").maxLength = k === "reply" ? 600 : 1500; };
+const today = new Date(); $("moved_in").max = new Date(today - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+suggest($("address"), r => { $("address").value = r.address; $("zip").value = r.zip; $("message-text").focus(); });
+const from = new URLSearchParams(location.search); if (from.get("a")) $("address").value = from.get("a"); if (from.get("z")) $("zip").value = from.get("z");
+$("form").onsubmit = e => submit(e, async () => {
+  const kind = $("kind").value, body = { kind, address: $("address").value.trim(), zip: $("zip").value.trim(), relation: $("relation").value, email: $("email").value.trim(), message: $("message-text").value.trim(), moved_in: kind === "moved" ? $("moved_in").value : null };
+  const why = kind === "reply" && personal(body.message);
+  if (why) throw { friendly: "It looks like your reply includes " + why + ". Please take it out, since we post replies next to the report." };
+  let code;
+  try { code = await (await rpc("file_dispute", body)).json(); }
+  catch (err) { throw { friendly: err.status === 429 ? "You've sent a few already. Please wait an hour, or email flaggeddoor@gmail.com." : "That didn't send. Please try again, or email flaggeddoor@gmail.com." }; }
+  $("code").textContent = code; $("write").hidden = true; $("done").hidden = false; scrollTo(0, 0);
+});
+$("check").onsubmit = e => submit(e, async () => {
+  $("c-out").textContent = "";
+  try {
+    const r = await (await rpc("dispute_status", { ref: $("c-ref").value.trim(), email: $("c-email").value.trim() })).json();
+    $("c-out").textContent = !r ? "We can't find that one. Check the case number and the email you used." : ({ new: "We have it, and it's waiting to be read.", looking: "We're looking into it.", done: "Done. " })[r.status] + (r.outcome ? (r.status === "done" ? "" : " ") + r.outcome : "");
+  } catch (err) { $("c-out").textContent = err.status === 429 ? "Too many checks. Please try again in an hour." : "That didn't load. Please try again."; }
+});
+</script>
+</body>
+</html>

@@ -4,41 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Search an address | Flaggedoor</title>
-<meta name="description" content="Look up a street address, city or ZIP before you bid.">
+<meta name="description" content="See if an address has reports before you bid.">
 <meta name="theme-color" content="#17181a">
 <meta property="og:title" content="Search an address | Flaggedoor">
-<meta property="og:description" content="Look up a street address, city or ZIP before you bid.">
+<meta property="og:description" content="See if an address has reports before you bid.">
 <meta property="og:image" content="https://www.flaggedoor.com/share.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/flaggedoor.css?v=6f7d8901">
+<link rel="stylesheet" href="/flaggedoor.css?v=b41c7e20">
 </head>
 <body>
 <header class="bar"><nav aria-label="Main"><a class="logo" href="/" aria-label="Flaggedoor home">Flagge<i>d</i><span>oor</span></a><div class="links" id="links"><a href="search.html" aria-current="page">Search</a><a href="report.html">File a report</a><a href="trusted.html">Trusted</a><a href="story.html">Our story</a></div><a class="btn small" id="me" href="account.html">Log in</a><button id="menu" aria-expanded="false" aria-controls="links">Menu</button></nav></header>
 <main class="page">
 <h1>Search an address</h1>
-<form class="search" id="form" style="margin-top:34px"><input id="q" type="search" aria-label="Address, city or ZIP" placeholder="Address, city or ZIP" maxlength="120" required><button>Search</button></form>
+<form class="search" id="form" style="margin-top:34px"><input id="q" type="search" aria-label="Street address" placeholder="Street address" maxlength="120" required><button>Search</button></form>
+<p class="hint" id="tip">Anyone can see if an address has reports. Checked businesses can read them, for free.</p>
 <div id="message" role="status"></div>
-<div id="summary" class="summary" hidden></div>
 <div id="results"></div>
-<div class="actions"><a class="btn quiet" href="report.html">File a report</a><a class="btn quiet" href="account.html#alerts">Get alerts for an address</a></div>
+<div class="actions"><a class="btn quiet" href="report.html">File a report</a><a class="btn quiet" href="account.html#alerts">Get alerts for an address</a><a class="btn quiet" href="homeowners.html">Is it your property?</a></div>
 </main>
-<footer><div><span>© 2026 Flaggedoor. Built by a contractor, for contractors.</span><a href="share.html">Share</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:flaggeddoor@gmail.com">Contact</a></div></footer>
-<script src="/config.js?v=6f7d8901"></script>
+<footer><div><span>© 2026 Flaggedoor. Built by a contractor, for contractors.</span><a href="share.html">Share</a><a href="homeowners.html">Your property</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:flaggeddoor@gmail.com">Contact</a></div></footer>
+<script src="/config.js?v=b41c7e20"></script>
 <script>
 const q = $("q"), results = $("results");
 suggest(q, r => { q.value = fullAddress(r); $("form").requestSubmit(); }); let latest = 0;
-function summarize(rows) {
-  const key = r => (r.address + r.zip).toLowerCase().replace(/[^a-z0-9]/g, "");
-  if (rows.length < 2 || rows.some(r => key(r) !== key(rows[0]))) return;
-  const avg = rows.reduce((t, r) => t + r.rating, 0) / rows.length, paid = rows.filter(r => r.paid === "On time").length, box = $("summary");
-  const dial = el("div", avg.toFixed(1), "dial"); dial.style.setProperty("--p", avg / 5); dial.setAttribute("aria-label", avg.toFixed(1) + " out of 5");
-  const t = el("div"); t.append(el("h2", rows[0].address), el("p", paid + " of " + rows.length + " contractors say they were paid on time.", "muted"));
-  box.replaceChildren(dial, t); box.hidden = false;
+// Only businesses we've checked can read reports. The database enforces this too.
+let checked = null;
+async function canRead() {
+  if (checked === null) { try { checked = !!await getToken() && await (await rpc("is_checked")).json(); } catch (e) { checked = false; } }
+  if (checked) { q.placeholder = "Address, city or ZIP"; q.setAttribute("aria-label", "Address, city or ZIP"); $("tip").textContent = "Reports may be about a past owner or tenant. Check the date, and decide for yourself."; }
+  return checked;
 }
-const FIELDS = "id,created_at,address,city,state,zip,trade,rating,paid,comments,badge";
 // Nearby reports. The Census Bureau's public map says where every ZIP and town is.
 const MILES = 50, MAP = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/", ZIPS = "PUMA_TAD_TAZ_UGA_ZCTA/MapServer/1", TOWNS = "Places_CouSub_ConCity_SubMCD/MapServer/";
 const STATES = "AL01Alabama AK02Alaska AZ04Arizona AR05Arkansas CA06California CO08Colorado CT09Connecticut DE10Delaware DC11District_of_Columbia FL12Florida GA13Georgia HI15Hawaii ID16Idaho IL17Illinois IN18Indiana IA19Iowa KS20Kansas KY21Kentucky LA22Louisiana ME23Maine MD24Maryland MA25Massachusetts MI26Michigan MN27Minnesota MS28Mississippi MO29Missouri MT30Montana NE31Nebraska NV32Nevada NH33New_Hampshire NJ34New_Jersey NM35New_Mexico NY36New_York NC37North_Carolina ND38North_Dakota OH39Ohio OK40Oklahoma OR41Oregon PA42Pennsylvania RI44Rhode_Island SC45South_Carolina SD46South_Dakota TN47Tennessee TX48Texas UT49Utah VT50Vermont VA51Virginia WA53Washington WV54West_Virginia WI55Wisconsin WY56Wyoming".split(" ").map(s => ({ code: s.slice(0, 2), id: s.slice(2, 4), name: s.slice(4).replace(/_/g, " ") }));
@@ -76,31 +74,47 @@ async function locate(text, exact) {
 async function nearby(spot, skip) {
   const zips = await map(ZIPS, { geometry: spot.lon + "," + spot.lat, geometryType: "esriGeometryPoint", inSR: "4326", spatialRel: "esriSpatialRelIntersects", distance: MILES, units: "esriSRUnit_StatuteMile", outFields: "ZCTA5,INTPTLAT,INTPTLON" });
   const away = {}; for (const z of zips) { const d = miles(spot, z); if (d <= MILES) away[z.ZCTA5] = d; }
-  const list = Object.keys(away), parts = []; while (list.length) parts.push(list.splice(0, 400)); // big cities have over a thousand ZIPs
-  const rows = (await Promise.all(parts.map(p => json("reviews?select=" + FIELDS + "&zip=in.(" + p.join(",") + ")&order=created_at.desc&limit=100")))).flat();
+  if (!Object.keys(away).length) return [];
+  const rows = await (await rpc("search_reports", { q: "", zips: Object.keys(away) })).json();
   return rows.filter(r => !skip.has(r.id)).map(r => ({ ...r, away: away[r.zip] })).sort((a, b) => a.away - b.away);
 }
 const count = (n, more) => n + (more ? " more" : "") + (n === 1 ? " report" : " reports");
+const month = d => new Date(d.length === 10 ? d + "T12:00" : d).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+const about = r => "homeowners.html?a=" + encodeURIComponent(r.address) + "&z=" + r.zip;
+function show(r) {
+  const c = el("article", "", "card"), flag = el("a", "Is this your property? Reply or dispute it", "dispute"); flag.href = about(r);
+  c.append(el("h3", fullAddress(r)));
+  if (r.away !== undefined) c.append(el("div", r.away < 1 ? "Same area" : "About " + Math.round(r.away) + (Math.round(r.away) === 1 ? " mile away" : " miles away"), "muted"));
+  c.append(stars(r.rating), el("div", r.trade + ", " + (r.job_date ? "job in " + month(r.job_date) : "filed " + month(r.created_at)) + ". Payment: " + r.paid.toLowerCase() + ".", "muted"));
+  if (r.badge) c.append(el("div", r.badge === "trusted" ? "★ Trusted contractor" : "✓ Verified contractor", "badge"));
+  c.append(el("p", r.comments));
+  if (r.reply) { const b = el("div", "", "reply"); b.append(el("strong", "Reply from the property"), el("p", r.reply)); c.append(b); }
+  c.append(flag); results.append(c);
+}
+// Everyone else sees whether there are reports, and how many.
+async function countOnly(text, mine) {
+  const r = await (await rpc("count_reports", { q: text })).json();
+  if (mine !== latest) return;
+  results.replaceChildren();
+  if (!r.exact) return say("Type a full street address, starting with the house number. Checked businesses can also search a whole town or ZIP.");
+  if (!r.addresses.length) return say("No reports at that address yet.");
+  say("");
+  for (const a of r.addresses) {
+    const c = el("article", "", "card"), go = el("div", "", "actions"), read = el("a", "Read " + (a.reports === 1 ? "it" : "them") + " for free", "btn"), flag = el("a", "Is this your property?", "btn quiet");
+    read.href = session ? "account.html#badge" : "account.html"; flag.href = about(a); go.append(read, flag);
+    c.append(el("h3", fullAddress(a)), el("p", count(a.reports) + " on file. This could be good or bad, and it may be about a past owner or tenant.", "muted"),
+      el("p", session ? "Tell us about your business and we'll check it. Then you can read full reports." : "Log in and tell us about your business. Once we've checked it, you can read full reports."), go);
+    results.append(c);
+  }
+}
 async function search(text) {
-  // "Main Street" and "Main St" should find the same place, so the ending is ignored.
-  const all = text.toLowerCase().replace(/[^a-z0-9\s-]/g, " ").split(/\s+/).filter(Boolean).slice(0, 12), endings = /^(st|street|rd|road|ave|avenue|dr|drive|ln|lane|ct|court|blvd|boulevard|cir|circle|pl|place|ter|terrace|way|maryland)$/;
-  const main = all.filter(w => !endings.test(w)), words = main.length ? main : all;
-  results.replaceChildren(); $("summary").hidden = true;
-  if (!words.length) return say("Type an address, city or ZIP.");
-  const mine = ++latest; say("Searching..."); results.append(el("div", "", "card ghost"), el("div", "", "card ghost"));
+  if (!/[a-z0-9]/i.test(text)) return say("Type an address.");
+  const mine = ++latest; results.replaceChildren(); say("Searching..."); results.append(el("div", "", "card ghost"));
   try {
-    const rows = await json("reviews?select=" + FIELDS + "&" + words.map(w => "search_text=ilike." + encodeURIComponent("*" + w + "*")).join("&") + "&order=created_at.desc&limit=50");
+    if (!await canRead()) return await countOnly(text, mine);
+    const rows = await (await rpc("search_reports", { q: text })).json();
     if (mine !== latest) return;
-    results.replaceChildren(); summarize(rows);
-    say(rows.length ? count(rows.length) + ". Checking nearby..." : "Checking nearby...");
-    const show = r => {
-      const c = el("article", "", "card"), flag = el("a", "Something wrong with this report?", "dispute");
-      flag.href = "mailto:flaggeddoor@gmail.com?subject=" + encodeURIComponent("Problem with report " + r.id);
-      c.append(el("h3", r.address + ", " + r.city + ", " + r.state + " " + r.zip), stars(r.rating), el("div", r.trade + ", " + new Date(r.created_at).toLocaleDateString(undefined, { month: "long", year: "numeric" }) + ". Payment: " + r.paid.toLowerCase() + ".", "muted"));
-      if (r.badge) c.append(el("div", r.badge === "trusted" ? "★ Trusted contractor" : "✓ Verified contractor", "badge"));
-      c.append(el("p", r.comments), flag); results.append(c);
-      if (r.away !== undefined) c.querySelector("h3").after(el("div", r.away < 1 ? "Same area" : "About " + Math.round(r.away) + (Math.round(r.away) === 1 ? " mile away" : " miles away"), "muted"));
-    };
+    results.replaceChildren(); say(rows.length ? count(rows.length) + ". Checking nearby..." : "Checking nearby...");
     rows.forEach(show);
     let near = [], place = {}, failed = false;
     try { place = await locate(text, rows); if (mine === latest && place.spot) near = await nearby(place.spot, new Set(rows.map(r => r.id))); } catch (e) { failed = true; }
@@ -117,11 +131,11 @@ async function search(text) {
       : rows.length ? count(rows.length) + (near.length ? ", plus " + near.length + " more within " + MILES + " miles." : place.spot ? ". Nothing else within " + MILES + " miles yet." : ".")
       : near.length ? "Nothing at " + name + " yet, but there " + (near.length === 1 ? "is " : "are ") + count(near.length) + " within " + MILES + " miles. Closest first."
       : place.spot ? "No reports within " + MILES + " miles of " + name + " yet. File the first one." : place.name ? "No reports at " + place.name + " yet, and we can't tell what's near it. Try a nearby ZIP or town." : "No reports found. Check the spelling, or try a ZIP.");
-  } catch (e) { if (mine === latest) results.replaceChildren(), say("Search isn't working right now. Please try again in a minute."); }
+  } catch (e) { if (mine === latest) results.replaceChildren(), say(e.status === 429 ? "That's a lot of searches in one hour. Please try again a bit later." : "Search isn't working right now. Please try again in a minute."); }
 }
 $("form").onsubmit = e => { e.preventDefault(); history.replaceState(null, "", "?q=" + encodeURIComponent(q.value)); search(q.value); };
 const first = new URLSearchParams(location.search).get("q");
-if (first) { q.value = first; search(first); }
+if (first) { q.value = first; search(first); } else canRead();
 </script>
 </body>
 </html>

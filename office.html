@@ -15,24 +15,26 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/flaggedoor.css?v=6f7d8901">
+<link rel="stylesheet" href="/flaggedoor.css?v=b41c7e20">
 </head>
 <body>
 <header class="bar"><nav aria-label="Main"><a class="logo" href="/" aria-label="Flaggedoor home">Flagge<i>d</i><span>oor</span></a><div class="links" id="links"><a href="search.html">Search</a><a href="report.html">File a report</a><a href="trusted.html">Trusted</a><a href="story.html">Our story</a></div><a class="btn small" id="me" href="account.html">Log in</a><button id="menu" aria-expanded="false" aria-controls="links">Menu</button></nav></header>
 <main class="page wide">
 <div id="locked"><h1>Back office</h1><p class="lead" id="gate">Loading...</p></div>
 <div id="desk" hidden><h1>Back office</h1>
-<div class="tabs" role="tablist"><span class="glide" id="glide"></span><button role="tab" data-tab="waiting">Waiting</button><button role="tab" data-tab="people">People</button><button role="tab" data-tab="reports">Reports</button><button role="tab" data-tab="signups">Signups</button></div>
+<div class="tabs" role="tablist"><span class="glide" id="glide"></span><button role="tab" data-tab="waiting">Waiting</button><button role="tab" data-tab="people">People</button><button role="tab" data-tab="reports">Reports</button><button role="tab" data-tab="cases">Homeowners</button><button role="tab" data-tab="signups">Signups</button><button role="tab" data-tab="log">History</button></div>
 <div id="message" role="status"></div>
 <section id="waiting"></section>
 <section id="people"><div class="tools"><input id="p-find" type="search" aria-label="Find a person" placeholder="Name, business, email or address"><select id="p-kind" aria-label="Show"><option value="">Everyone</option><option value="trusted">Trusted</option><option value="verified">Verified</option><option value="reports">Has filed reports</option><option value="guest">No account</option></select></div><div id="p-list"></div></section>
 <section id="reports"><div class="tools"><input id="r-find" type="search" aria-label="Find a report" placeholder="Address, city, ZIP, email or words"><select id="r-kind" aria-label="Show"><option value="">All reports</option><option value="pending">Waiting</option><option value="approved">Live</option><option value="rejected">Not published</option></select></div><div id="r-list"></div></section>
+<section id="cases"></section>
+<section id="log"></section>
 <section id="signups"><div class="actions" style="margin:0 0 8px"><button class="quiet small" id="csv">Download list</button></div><div id="s-list"></div></section></div>
 </main>
-<footer><div><span>© 2026 Flaggedoor. Built by a contractor, for contractors.</span><a href="share.html">Share</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:flaggeddoor@gmail.com">Contact</a></div></footer>
-<script src="/config.js?v=6f7d8901"></script>
+<footer><div><span>© 2026 Flaggedoor. Built by a contractor, for contractors.</span><a href="share.html">Share</a><a href="homeowners.html">Your property</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:flaggeddoor@gmail.com">Contact</a></div></footer>
+<script src="/config.js?v=b41c7e20"></script>
 <script>
-let data, people = [];
+let data, desk = { cases: [], history: [] }, people = [];
 const openPeople = new Set(), words = { pending: "Waiting", approved: "Live", rejected: "Not published", verified: "Verified", trusted: "Trusted" };
 const day = d => d ? new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "never", many = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 function openTab(name) {
@@ -48,11 +50,40 @@ function reportView(r, cls, showWho) {
   top.append(el("h3", r.address + ", " + r.city + ", " + r.state + " " + r.zip), el("span", words[r.status], "pill " + r.status));
   const why = personal(r.comments);
   if (why && r.status !== "rejected") c.append(el("div", "Check this one: it may include " + why + ".", "warn"));
-  c.append(top, stars(r.rating), el("div", r.trade + ", filed " + day(r.created_at) + ". Payment: " + r.paid.toLowerCase() + ".", "muted"), el("p", r.comments));
+  c.append(top, stars(r.rating), el("div", r.trade + (r.job_date ? ", job " + day(r.job_date + "T12:00") : ", no job date") + ", filed " + day(r.created_at) + ". Payment: " + r.paid.toLowerCase() + ".", "muted"), el("p", r.comments));
+  if (r.reply) { const b = el("div", "", "reply"); b.append(el("strong", "Reply from the property"), el("p", r.reply)); c.append(b); }
   if (showWho) c.append(el("div", "From " + r.reviewer_email + (r.badge ? ", " + r.badge : "") + (r.user_id ? "" : ", not logged in"), "hint"));
   if (r.status !== "approved") a.append(btn("Approve", "small", decide("report", r.id, "approved")));
   if (r.status !== "rejected") a.append(btn(r.status === "approved" ? "Take down" : "Reject", "quiet small", decide("report", r.id, "rejected")));
   c.append(a); return c;
+}
+const KINDS = { see: "Wants to see what's been said", reply: "Reply to a report", wrong: "Says a report is wrong", private: "Private details in a report", moved: "New owner or tenant", appeal: "Asked us to look again" }, WHO = { own: "Owner", rent: "Tenant", past: "Past owner or tenant", manage: "Property manager", other: "Someone else" };
+function caseView(d) {
+  const c = el("div", "", "card"), top = el("div", "", "line"), a = el("div", "", "actions"), mine = data.reports.filter(r => d.report_ids.includes(r.id));
+  const act = (status, extra) => async () => { await rpc("admin_case", { case_id: d.id, new_status: status, note: note.value.trim() || null, ...extra }); await load(); };
+  top.append(el("h3", d.address + ", " + d.zip), el("span", { new: "New", looking: "Looking", done: "Done" }[d.status], "pill " + (d.status === "done" ? "approved" : "pending")));
+  const days = Math.floor((Date.now() - new Date(d.created_at)) / 864e5);
+  c.append(top, el("div", KINDS[d.kind] + ". " + WHO[d.relation] + (d.moved_in ? ", moved in " + day(d.moved_in + "T12:00") : "") + ". Case " + d.ref + ", " + day(d.created_at) + (d.status !== "done" && days > 1 ? " (" + days + " days ago)" : "") + ".", "muted"), el("p", d.message), el("div", "From " + d.email, "hint"));
+  if (d.outcome) c.append(el("p", "Our answer: " + d.outcome));
+  const lab = el("label", "Answer to send them"), note = el("textarea"); note.rows = 3; note.maxLength = 1000; note.id = "n" + d.id; lab.htmlFor = note.id;
+  if (d.status !== "done") {
+    c.append(lab, note);
+    if (d.status === "new") a.append(btn("I'm looking into it", "quiet small", act("looking")));
+    if (d.kind === "moved" && d.moved_in) a.append(btn("Hide reports from before " + day(d.moved_in + "T12:00") + " and close", "small", act("done", { hide_old: true })));
+    a.append(btn("Send answer and close", d.kind === "moved" || d.kind === "reply" ? "quiet small" : "small", async () => { if (!note.value.trim()) throw { friendly: "Write an answer first. It goes to them by email." }; await act("done")(); }));
+  }
+  c.append(a, el("h3", mine.length ? "Reports at this address" : "No reports at this address")); c.lastChild.style.marginTop = "26px";
+  mine.forEach(r => {
+    const v = reportView(r, "item", true);
+    if (d.kind === "reply" && d.status !== "done") v.lastChild.append(btn("Post their reply here and close", "small", act("done", { reply_to: r.id })));
+    c.append(v);
+  });
+  return c;
+}
+const LOGGED = { reviews: "Report", contractors: "Business", disputes: "Homeowner case", address_resets: "Old reports hidden for" };
+function drawCases() {
+  $("cases").replaceChildren(...(desk.cases.length ? desk.cases.map(caseView) : [el("p", "No one has written in yet.", "muted")]));
+  $("log").replaceChildren(el("p", "The last 200 changes. Nobody can edit or delete this list.", "muted"), ...desk.history.map(h => { const c = el("div", "", "card line"), t = el("div"); t.append(el("strong", LOGGED[h.kind] + " " + (h.about || h.item) + ": " + (words[h.action] || h.action)), el("div", h.who || "Visitor or system", "muted")); c.append(t, el("div", new Date(h.at).toLocaleString(), "counts")); return c; }));
 }
 async function openProof(path) {
   const tab = window.open("", "_blank");
@@ -107,8 +138,10 @@ function drawReports() {
 async function load() {
   data = await (await rpc("admin_data")).json();
   if (!data) return false;
-  gather(); drawPeople(); drawReports();
-  const reports = data.reports.filter(r => r.status === "pending").reverse(), firms = data.people.filter(p => p.business && p.business.status === "pending"), n = reports.length + firms.length;
+  desk = await (await rpc("admin_cases")).json() || desk;
+  drawCases(); gather(); drawPeople(); drawReports();
+  const reports = data.reports.filter(r => r.status === "pending").reverse(), firms = data.people.filter(p => p.business && p.business.status === "pending"), open = desk.cases.filter(d => d.status !== "done"), n = reports.length + firms.length;
+  document.querySelector("[data-tab=cases]").textContent = "Homeowners" + (open.length ? " (" + open.length + ")" : "");
   document.querySelector("[data-tab=waiting]").textContent = "Waiting" + (n ? " (" + n + ")" : "");
   $("waiting").replaceChildren(...(n ? [...reports.map(r => reportView(r, "card", true)), ...firms.map(p => businessView(p.business, p.email, "card"))] : [el("p", "All caught up. Nothing is waiting for you.", "muted")]));
   $("s-list").replaceChildren(...(data.signups.length ? data.signups.map(s => { const c = el("div", "", "card line"), t = el("div"); t.append(el("h3", s.name), el("div", s.email, "muted")); c.append(t, el("div", s.trade + ", " + day(s.created_at), "counts")); return c; }) : [el("p", "No one has joined from the homepage yet.", "muted")]));
