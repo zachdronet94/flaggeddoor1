@@ -15,7 +15,7 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/flaggedoor.css?v=6f7d8901">
+<link rel="stylesheet" href="/flaggedoor.css?v=b41c7e20">
 </head>
 <body>
 <header class="bar"><nav aria-label="Main"><a class="logo" href="/" aria-label="Flaggedoor home">Flagge<i>d</i><span>oor</span></a><div class="links" id="links"><a href="search.html">Search</a><a href="report.html">File a report</a><a href="trusted.html">Trusted</a><a href="story.html">Our story</a></div><a class="btn small" id="me" href="account.html">Log in</a><button id="menu" aria-expanded="false" aria-controls="links">Menu</button></nav></header>
@@ -34,10 +34,10 @@
   <div id="account" hidden>
     <div class="line"><div><h1>Your dashboard</h1><div class="muted" id="who"></div></div><button class="quiet small" id="logout">Log out</button></div>
     <div class="tabs" role="tablist"><span class="glide" id="glide"></span>
-      <button role="tab" data-tab="home">Home</button><button role="tab" data-tab="reports">My reports</button><button role="tab" data-tab="alerts">Alerts</button><button role="tab" data-tab="badge">Get trusted</button>
+      <button role="tab" data-tab="home">Home</button><button role="tab" data-tab="reports">My reports</button><button role="tab" data-tab="alerts">Alerts</button><button role="tab" data-tab="badge">Get checked</button>
     </div>
     <section id="home">
-      <form class="search" action="search.html"><input name="q" type="search" aria-label="Address, city or ZIP" placeholder="Look up an address before you bid" required><button>Search</button></form>
+      <form class="search" action="search.html"><input name="q" type="search" aria-label="Address" placeholder="Look up an address before you bid" required><button>Search</button></form>
       <div class="tiles">
         <button data-go="reports"><strong id="n-reports">0</strong>reports filed</button>
         <button data-go="alerts"><strong id="n-alerts">0</strong>addresses watched</button>
@@ -58,7 +58,7 @@
     <section id="badge">
       <p id="v-status"></p>
       <form id="v-form" hidden>
-        <p class="muted"><b>Verified:</b> we check that your business is real.<br><b>Trusted:</b> you've been in business 3 years or more and sent us proof.</p>
+        <p class="muted">Checked businesses can read full reports. It's free. This keeps nosy neighbors out.<br><b>Verified:</b> we check that your business is real.<br><b>Trusted:</b> you've been in business 3 years or more and sent us proof.</p>
         <label for="v-name">Business name</label><input id="v-name" minlength="2" maxlength="100" required>
         <label for="v-trade">Trade</label><select id="v-trade" required><option value="">Choose one</option><option>Plumbing</option><option>Electrical</option><option>HVAC</option><option>Roofing</option><option>Painting</option><option>Landscaping</option><option>General contracting</option><option>Flooring</option><option>Masonry</option><option>Power washing</option><option>Holiday lighting</option><option>Other</option></select>
         <div class="row two"><div><label for="v-area">Where you work</label><input id="v-area" minlength="2" maxlength="80" placeholder="Baltimore County, MD" required></div>
@@ -67,6 +67,7 @@
         <label for="v-site">Website (if you have one)</label><input id="v-site" maxlength="190" placeholder="yourbusiness.com">
         <label for="v-file">License or insurance paper (needed for Trusted)</label><input id="v-file" type="file" accept="application/pdf,image/jpeg,image/png">
         <div class="hint">PDF or photo, up to 5 MB. Only the Flaggedoor team can open it. Cover up any Social Security or bank numbers first.</div>
+        <label class="check"><input type="checkbox" id="v-agree" required><span>I run or work for this business. I'll only look up addresses for real jobs, never to check on a neighbor, an ex or anyone else, and never for credit, hiring, housing or insurance decisions.</span></label>
         <label class="check"><input type="checkbox" id="v-listed"><span>If I'm trusted, show my business on the public Trusted page. My reports still won't show my name.</span></label>
         <div class="actions"><button>Send for checking</button></div>
       </form>
@@ -76,8 +77,8 @@
   <div id="message" role="status"></div>
   
 </main>
-<footer><div><span>© 2026 Flaggedoor. Built by a contractor, for contractors.</span><a href="share.html">Share</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:flaggeddoor@gmail.com">Contact</a></div></footer>
-<script src="/config.js?v=6f7d8901"></script>
+<footer><div><span>© 2026 Flaggedoor. Built by a contractor, for contractors.</span><a href="share.html">Share</a><a href="homeowners.html">Your property</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:flaggeddoor@gmail.com">Contact</a></div></footer>
+<script src="/config.js?v=b41c7e20"></script>
 <script>
 let userId = null;
 function openTab(name) {
@@ -114,10 +115,10 @@ async function loadBadge() {
   const [c] = await json("contractors?select=status,business_name");
   $("v-form").hidden = !!c;
   $("n-badge").textContent = !c ? "None" : { pending: "Pending", verified: "Verified", trusted: "Trusted", rejected: "None" }[c.status];
-  $("v-status").textContent = !c ? "Get a badge on every report you file while logged in. We check each business by hand."
+  $("v-status").textContent = !c ? "Tell us about your business to read full reports and get a badge on the ones you file. We check each one by hand."
     : c.status === "pending" ? "We're checking " + c.business_name + ". We'll email you when it's done."
     : c.status === "rejected" ? "We couldn't verify " + c.business_name + ". Email us if you think that's wrong."
-    : "✓ " + c.business_name + " is " + c.status + ". Your reports show the badge.";
+    : "✓ " + c.business_name + " is " + c.status + ". You can read full reports, and yours show the badge.";
 }
 async function loadAdmin() { $("office").hidden = !(await (await rpc("is_admin")).json()); }
 
@@ -144,7 +145,7 @@ async function start() {
 
 $("login-form").onsubmit = e => submit(e, async () => {
   const res = await sendLoginLink($("email").value.trim());
-  if (!res.ok && (await res.json().catch(() => ({}))).error_code === "email_address_not_authorized") throw { friendly: "Logins open to everyone soon. You can already search and file reports without one." };
+  if (!res.ok && (await res.json().catch(() => ({}))).error_code === "email_address_not_authorized") throw { friendly: "Logins open to everyone soon. Please try again later." };
   if (!res.ok) throw { friendly: res.status === 429 ? "Too many tries. Wait a minute, then ask for a new link." : "We couldn't send the link. Check your email address and try again." };
   say("Check your email and click the link to log in. Look in spam if you don't see it.");
 });

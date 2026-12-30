@@ -97,3 +97,4 @@ footer { border-top:1px solid rgb(255 255 255/.08); } footer div { max-width:116
 @media (min-width:561px) { .row.addr { grid-template-columns:1fr 2fr 1fr; } }
 .logo i { font-style:normal; color:transparent; background:linear-gradient(90deg,var(--ink) 50%,var(--red2) 50%); -webkit-background-clip:text; background-clip:text; }
 .hero { overflow-x:clip; }
+.reply { border-left:3px solid var(--brass); padding:2px 0 2px 16px; margin-top:18px; } .reply p { margin-top:6px; } .bento p a { color:var(--ink); } main form textarea+.actions { margin-top:14px; }

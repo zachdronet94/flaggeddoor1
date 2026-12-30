@@ -13,7 +13,7 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/flaggedoor.css?v=6f7d8901">
+<link rel="stylesheet" href="/flaggedoor.css?v=b41c7e20">
 </head>
 <body>
 <header class="bar"><nav aria-label="Main"><a class="logo" href="/" aria-label="Flaggedoor home">Flagge<i>d</i><span>oor</span></a><div class="links" id="links"><a href="search.html">Search</a><a href="report.html">File a report</a><a href="trusted.html" aria-current="page">Trusted</a><a href="story.html">Our story</a></div><a class="btn small" id="me" href="account.html">Log in</a><button id="menu" aria-expanded="false" aria-controls="links">Menu</button></nav></header>
@@ -26,8 +26,8 @@
   <div class="card"><h3>Been at it 3 years or more?</h3><p>Send us your license or insurance paper and we'll check it. Trusted contractors get a badge on every report they file.</p><p><a class="btn" href="account.html#badge">Apply to be trusted</a></p></div>
   
 </main>
-<footer><div><span>© 2026 Flaggedoor. Built by a contractor, for contractors.</span><a href="share.html">Share</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:flaggeddoor@gmail.com">Contact</a></div></footer>
-<script src="/config.js?v=6f7d8901"></script>
+<footer><div><span>© 2026 Flaggedoor. Built by a contractor, for contractors.</span><a href="share.html">Share</a><a href="homeowners.html">Your property</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:flaggeddoor@gmail.com">Contact</a></div></footer>
+<script src="/config.js?v=b41c7e20"></script>
 <script>
 rpc("trusted_list").then(r => r.json()).then(rows => {
   say(rows.length ? "" : "No one's listed yet. You could be the first.");

@@ -13,7 +13,7 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/flaggedoor.css?v=6f7d8901">
+<link rel="stylesheet" href="/flaggedoor.css?v=b41c7e20">
 </head>
 <body>
 <header class="bar"><nav aria-label="Main"><a class="logo" href="/" aria-label="Flaggedoor home">Flagge<i>d</i><span>oor</span></a><div class="links" id="links"><a href="search.html">Search</a><a href="report.html">File a report</a><a href="trusted.html">Trusted</a><a href="story.html">Our story</a></div><a class="btn small" id="me" href="account.html">Log in</a><button id="menu" aria-expanded="false" aria-controls="links">Menu</button></nav></header>
@@ -22,8 +22,8 @@
   <div class="pitch" id="pitch">
     <h1>Know before you knock.</h1>
     <p class="lead">Look up an address before you bid. Find the great clients, spot the tough ones, and see how the last job went.</p>
-    <form class="search" action="search.html"><input name="q" id="home-search" type="search" aria-label="Address, city or ZIP" placeholder="Address, city or ZIP" maxlength="120" required><button>Search</button></form>
-    <p class="hint">Free to search. No account needed.</p>
+    <form class="search" action="search.html"><input name="q" id="home-search" type="search" aria-label="Street address" placeholder="Street address" maxlength="120" required><button>Search</button></form>
+    <p class="hint">See if an address has reports, free. Checked businesses can read them.</p>
   </div>
   <div class="porch open" id="porch">
     <div class="frame"><div class="inside"></div><button class="leaf" id="door" aria-label="Open or close the door"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></button></div>
@@ -38,14 +38,13 @@
   <div class="learned" id="learned" role="status"><strong>Tap a door</strong><span>See the kind of thing a report tells you.</span></div>
   <p class="fine">These are made-up examples, not real addresses.</p>
 </div></section>
-<section class="wrap" id="recent" hidden><h2>Latest reports</h2><div class="latest" id="recent-cards"></div></section>
 <section class="wrap band">
   <h2>Built for the ten minutes before you quote.</h2>
   <div class="bento">
-    <div data-play><div><h3>Search before you drive out</h3><p>Type a street, a city or a ZIP. You get every live report there and within 50 miles, good and bad.</p></div><div class="demo-search" aria-hidden="true"><span>12 Example St, Baltimore</span></div></div>
+    <div data-play><div><h3>Search before you drive out</h3><p>Type an address to see if it has reports. Once we've checked your business, you can read them, good and bad, and search by town or ZIP.</p></div><div class="demo-search" aria-hidden="true"><span>12 Example St, Baltimore</span></div></div>
     <div data-play><div><h3>Get told when something changes</h3><p>Save an address. When a new report goes live, we email you.</p></div><div class="note" aria-hidden="true"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#17181a"/><path fill="#f5f4f2" d="M10 5h20v30H10z"/><path fill="#d52b2b" d="M12.5 7.500h15V35h-15z"/><circle cx="24.500" cy="22" r="1.700" fill="#ffd98c"/></svg><div><strong>New report</strong>An address you saved has a new report.</div></div></div>
     <div data-play><div><h3>Earn a badge people respect</h3><p>Three years or more in business? Send us proof and every report you file carries the Trusted badge.</p></div><div class="stamp" aria-hidden="true">Trusted</div></div>
-    <div><div><h3>Nothing goes live unread</h3><p>A person reads each report first. Homeowners can dispute one for free.</p></div><div class="gate" aria-hidden="true"><div>Report sent <span class="pill">Being checked</span></div><div>Report read <span class="pill approved">Live</span></div></div></div>
+    <div><div><h3>Nothing goes live unread</h3><p>A person reads each report first. Homeowners can <a href="homeowners.html">reply or dispute</a> for free.</p></div><div class="gate" aria-hidden="true"><div>Report sent <span class="pill">Being checked</span></div><div>Report read <span class="pill approved">Live</span></div></div></div>
   </div>
 </section>
 <section class="wrap good"><p class="quote">Most homeowners are great. They trust you with their home and pay the day you finish. Say so, and the next contractor walks in relaxed.</p><div class="actions"><a class="btn" href="report.html">File a report</a><a class="btn quiet" href="story.html">Read our story</a></div></section>
@@ -54,8 +53,8 @@
   <form id="join-form"><label for="j-name">Name</label><input id="j-name" autocomplete="name" maxlength="100" required><label for="j-email">Email</label><input id="j-email" type="email" autocomplete="email" maxlength="200" required><label for="j-trade">Trade</label><select id="j-trade" required><option value="">Choose one</option><option>Plumbing</option><option>Electrical</option><option>HVAC</option><option>Roofing</option><option>Painting</option><option>Landscaping</option><option>General contracting</option><option>Flooring</option><option>Masonry</option><option>Power washing</option><option>Holiday lighting</option><option>Other</option></select><button>Join free</button><p class="hint">By joining you agree to our <a href="terms.html">terms</a> and <a href="privacy.html">privacy page</a>.</p><div id="message" role="status"></div></form>
 </section>
 </main>
-<footer><div><span>© 2026 Flaggedoor. Built by a contractor, for contractors.</span><a href="share.html">Share</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:flaggeddoor@gmail.com">Contact</a></div></footer>
-<script src="/config.js?v=6f7d8901"></script>
+<footer><div><span>© 2026 Flaggedoor. Built by a contractor, for contractors.</span><a href="share.html">Share</a><a href="homeowners.html">Your property</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:flaggeddoor@gmail.com">Contact</a></div></footer>
+<script src="/config.js?v=b41c7e20"></script>
 <script>
 const porch = $("porch");
 suggest($("home-search"), r => { $("home-search").value = fullAddress(r); $("home-search").form.requestSubmit(); });
@@ -70,20 +69,12 @@ document.querySelectorAll(".stoop").forEach(d => d.onclick = () => {
 });
 const seen = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { e.target.classList.add("play"); seen.unobserve(e.target); } }), { threshold: .5 });
 document.querySelectorAll("[data-play]").forEach(n => seen.observe(n));
-json("reviews?select=address,city,state,zip,trade,rating,comments&order=created_at.desc&limit=3").then(rows => {
-  for (const r of rows) {
-    const c = el("a", "", "card"); c.href = "search.html?q=" + encodeURIComponent(r.address + ", " + r.zip);
-    c.append(el("h3", r.address), el("div", r.city + ", " + r.state, "muted"), stars(r.rating), el("p", r.comments.length > 130 ? r.comments.slice(0, 130) + "..." : r.comments));
-    $("recent-cards").append(c);
-  }
-  $("recent").hidden = !rows.length;
-}).catch(() => {});
 $("join-form").onsubmit = e => submit(e, async () => {
   const email = $("j-email").value.trim();
   await api("signups", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ name: $("j-name").value.trim(), email, trade: $("j-trade").value }) });
   const link = await sendLoginLink(email).catch(() => ({ ok: false }));
   e.target.reset();
-  say(link.ok ? "You're in. Check your email for your login link." : "You're in. We saved your details. You can search and file reports right now.");
+  say(link.ok ? "You're in. Check your email for your login link." : "You're in. We saved your details. Log in when you're ready to file a report.");
 });
 </script>
 </body>
